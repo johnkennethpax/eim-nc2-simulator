@@ -75,8 +75,8 @@ const BOOTH_SPOTS = [
       `<p>No splices inside conduit: splices only in boxes, wireways or enclosures.</p><p class="sm">Free conductor length per PEC wiring methods.${V}</p>` },
   { x: 60, y: 540, t: "Grounding conductor and ground rod", el: "Core 2 · Install protective devices, lightning protection and grounding",
     body: `<p>Not visible in the photo, but every service needs a grounding electrode system.</p>` +
-      sec("Rules (as reported)", ["Rod at least 2.4 m long, 16 mm diameter (13 mm listed stainless or copper-bonded).", "One rod at 25 Ω or less is enough; otherwise add a second rod at least 1.8 m away.", "Copper grounding electrode conductor 8 mm² for service conductors up to 38 mm².", "Neutral bonded to ground only once, at the service."]) +
-      `<p class="sm">PEC 2.50.3.3, 2.50.3.7, Table 2.50.3.17. One DPWH spec says 12.5 mm rod.${V}</p>` }
+      sec("Rules (as reported)", ["Rod at least 2.4 m long, 16 mm diameter (13 mm listed stainless or copper-bonded).", "One rod at 25 Ω or less is enough; otherwise add a second rod at least 1.8 m away.", "Copper grounding electrode conductor 8 mm² for service conductors up to 30 mm².", "Neutral bonded to ground only once, at the service."]) +
+      `<p class="sm">PEC 2.50.3.3, 2.50.3.4(A)(2), Table 2.50.3.17. One DPWH spec says 12.5 mm rod.${V}</p>` }
 ];
 
 /* ---------- Panel anatomy ---------- */
@@ -100,7 +100,7 @@ const PANEL_SPOTS = [
   { x: 34, y: 185, t: "Neutral (grounded conductor) bar", body: `<p>All neutral/L2 conductors return here. White or gray insulation identifies the grounded conductor.</p><p>If your center uses Line 1 and Line 2 (both live), branch circuits may use 2-pole breakers instead: ask your trainer.</p>` },
   { x: 230, y: 284, t: "Equipment ground bar", body: `<p>Green (or bare) equipment grounding conductors land here: outlet ground screws, metal boxes, appliance frames.</p><p>The ground carries current only during a fault, long enough to trip the breaker.</p>` },
   { x: 36, y: 270, t: "Main bonding jumper", body: `<p>Bonds neutral to ground <b>once</b>, at the service equipment only. Downstream panels keep neutral and ground separate.</p>` },
-  { x: 268, y: 336, t: "Grounding electrode conductor and rod", body: sec("Rules (as reported)", ["8 mm² copper GEC for service conductors up to 38 mm².", "Rod ≥ 2.4 m × 16 mm; ≤ 25 Ω or add a second rod ≥ 1.8 m away.", "Use a listed clamp; keep the connection accessible."]) + `<p class="sm">PEC 2.50.3.3, 2.50.3.7, Table 2.50.3.17.${V}</p>` },
+  { x: 268, y: 336, t: "Grounding electrode conductor and rod", body: sec("Rules (as reported)", ["8 mm² copper GEC for service conductors up to 30 mm².", "Rod ≥ 2.4 m × 16 mm; ≤ 25 Ω or add a second rod ≥ 1.8 m away.", "Use a listed clamp; keep the connection accessible."]) + `<p class="sm">PEC 2.50.3.3, 2.50.3.4(A)(2), Table 2.50.3.17.${V}</p>` },
   { x: 70, y: 14, t: "Knockouts and connectors", body: `<p>Remove only the knockouts you will use. Each conduit enters with a proper connector or locknut and bushing so the conductors are not cut by sharp edges. Unused openings must be closed.</p>` },
   { x: 272, y: 220, t: "Circuit directory", body: `<p>Label every breaker: “CB1 Lighting”, “CB2 Convenience outlets”. An unlabeled panel is an easy point lost.</p>` }
 ];
@@ -236,7 +236,7 @@ const Q = {
     { q: "Maximum total bends between pull points?", o: ["360°", "180°", "270°", "450°"], a: 0 },
     { q: "Each single bend per the TESDA performance criteria must not exceed…", o: ["90°", "45°", "120°", "180°"], a: 0 },
     { q: "Ground rod minimum (as reported)?", o: ["2.4 m long, 16 mm diameter", "1.2 m, 10 mm", "3 m, 25 mm", "0.9 m, 12 mm"], a: 0 },
-    { q: "One rod measures 40 Ω. What do you do?", o: ["Add a second electrode at least 1.8 m away", "Accept it", "Pour salt and call it done", "Use a longer wire"], a: 0, e: "PEC 2.50.3.7 as reported." },
+    { q: "One rod measures 40 Ω. What do you do?", o: ["Add a second electrode at least 1.8 m away", "Accept it", "Pour salt and call it done", "Use a longer wire"], a: 0, e: "PEC 2.50.3.4(A)(2) as reported." },
     { q: "Why do we ground metal boxes and outlets?", o: ["To give fault current a low-impedance path so the breaker trips", "To save wire", "To carry normal load current", "To reduce the bill"], a: 0 },
     { q: "How many travelers between two 3-way switches?", o: ["Two", "One", "Three", "None"], a: 0 },
     { q: "Conduit fill limit for more than two conductors?", o: ["40%", "31%", "53%", "60%"], a: 0 },
