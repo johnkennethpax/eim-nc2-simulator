@@ -76,19 +76,28 @@ details summary{cursor:pointer;color:var(--acc);margin:6px 0}
 .info{min-height:40px}
 .kbd{font:600 .8rem ui-monospace,monospace;background:var(--line);padding:1px 5px;border-radius:4px}
 footer{max-width:860px;margin:0 auto;padding:0 14px 30px;color:var(--mute);font-size:.8rem}
+a.btn{display:inline-block;text-decoration:none}
+.daygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dbtn{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:.85rem;min-height:44px}
+.dbtn b{display:block;font-size:.95rem}.dbtn small{color:var(--mute)}.dbtn.done{background:var(--okbg);border-color:var(--ok)}.dbtn.today{outline:2px solid var(--acc);outline-offset:1px}
+ul.ck{list-style:none;padding:0;margin:6px 0}ul.ck li{padding:5px 0;display:flex;gap:10px;align-items:flex-start}
+ul.ck input{margin-top:3px;width:20px;height:20px;flex:0 0 auto}ul.ck label{cursor:pointer}
+.fc{min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.1rem;cursor:pointer;user-select:none;padding:20px}
+.out{margin-top:6px}
 </style>
 <header>
 <h1>EIM NC II Competency Simulator</h1>
-<p>Practice for the TESDA Electrical Installation and Maintenance NC II assessment: basic, common and core competencies</p>
+<p>TESDA Electrical Installation and Maintenance NC II: Day 1–26 notes and practice for the basic, common and core competencies</p>
 </header>
 <nav><div class="in" id="nav"></div></nav>
 <main id="main"></main>
-<footer>Practice tool made for self-study. It is not official TESDA material. Code values follow PEC Part 1 as reported in study sources: confirm them in your own PEC copy and with your trainer.</footer>
+<footer>Practice tool made for self-study. It is not official TESDA material. Code values tagged “PEC 2017 scan” were matched to a scan of PEC 2017 Part 1; the rest come from study notes. Confirm them in your own PEC copy and with your trainer.</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="js/engines.js"></script>
 <script src="js/data.js"></script>
 <script src="js/wiring.js"></script>
 <script src="js/labs.js"></script>
+<script src="js/days.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -12,7 +12,8 @@ from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = (ROOT / "index.html").as_uri()
 ROUTES = ["home", "basic", "common", "core", "mock", "hazards", "loto", "ppe", "ohs", "people", "tools",
-          "measure", "drawings", "quality", "terminate", "booth", "rough", "wiring", "panel", "oral"]
+          "measure", "drawings", "quality", "terminate", "booth", "rough", "wiring", "panel", "oral",
+          "days", "calc", "quiz", "cards", "pec"] + [f"day{i}" for i in range(1, 27)]
 
 FAULTS_JS = """() => {
   const mk = w => ({wires: w.map(([a,b,c]) => ({a,b,c})), sw:{}, br:{}, trip:{}});
@@ -49,6 +50,39 @@ async def main():
             await pg.evaluate(f"location.hash='#{r}'")
             await pg.wait_for_timeout(120)
         print(f"routes loaded: {len(ROUTES)}")
+
+        # Day pages: every day renders notes and a quick check; passing one stores it
+        n_days = await pg.evaluate("DAYS.length")
+        if n_days != 26: fails.append(f"days: {n_days}")
+        await pg.evaluate("location.hash='#day19'"); await pg.wait_for_timeout(150)
+        while await pg.query_selector(".dq h3.q"):
+            q = await pg.inner_text(".dq h3.q")
+            ans = await pg.evaluate("(q) => { const x = DAYS[18].q.find(z => z.q === q); return x.o[x.a]; }", q)
+            await pg.click(f'.dq .opt:text-is("{ans}")'); await pg.click(".dq .nx")
+        ok = await pg.evaluate("Store.get('dayq.19')")
+        print(f"day 19 quick check stored: {ok}")
+        if not ok: fails.append("day quick check")
+        links = await pg.evaluate("[...document.querySelectorAll('.golinks a')].map(a => a.getAttribute('href'))")
+        bad = [h for h in links if not await pg.evaluate(f"!!(MODS.find(m => '#' + m.id === '{h}') || ['#calc','#quiz','#cards','#mock','#basic','#common','#core','#pec'].includes('{h}'))")]
+        if bad: fails.append("bad practice links " + ",".join(bad))
+
+        # Achievement chart on a group page
+        await pg.evaluate("location.hash='#core'"); await pg.wait_for_timeout(150)
+        boxes = await pg.evaluate("document.querySelectorAll('.chart input[type=checkbox]').length")
+        print(f"core chart elements: {boxes}")
+        if boxes != 14: fails.append("core chart")
+
+        # Breaker calculator: 4 kW continuous -> 25 A, 5.5 mm2; 1/2 hp motor -> up to 15 A, 2.0 mm2
+        await pg.evaluate("Store.set('sub.calc', 2); location.hash='#home'"); await pg.wait_for_timeout(80)
+        await pg.evaluate("location.hash='#calc'"); await pg.wait_for_timeout(150)
+        await pg.fill(".bva", "4000"); await pg.select_option(".bt", "c"); await pg.click(".subbody .go")
+        t1 = await pg.inner_text(".subbody .out")
+        await pg.select_option(".bt", "m"); await pg.select_option(".bhp", "1/2"); await pg.click(".subbody .go")
+        t2 = await pg.inner_text(".subbody .out")
+        c1 = "25 A" in t1 and "5.5 mm²" in t1 and "21.74 A" in t1
+        c2 = "up to 15 A" in t2 and "4.9 A" in t2 and "2.0 mm²" in t2
+        print(f"breaker calc continuous: {'ok' if c1 else 'WRONG'}; motor: {'ok' if c2 else 'WRONG'}")
+        if not (c1 and c2): fails.append("breaker calc")
 
         # Mock assessment end to end
         await pg.evaluate("location.hash='#mock'"); await pg.wait_for_timeout(150)

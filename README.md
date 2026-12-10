@@ -4,6 +4,7 @@ A phone-friendly practice site for the TESDA **Electrical Installation and Maint
 
 ## What's inside
 
+- **Days 1–26:** the daily training notes, one page per day: key points, code values with section numbers, practice links into the drills below, a quick check, a checklist and a done tick. The home page opens today's class.
 - **Basic competencies:** spot-the-hazard scene, lockout/tagout order, PPE picker, OHS and workplace communication drills.
 - **Common competencies:** hand tools, mensuration and meters, plan symbols, accept-or-reject quality checks, splices and terminations.
 - **Core competencies:**
@@ -13,6 +14,8 @@ A phone-friendly practice site for the TESDA **Electrical Installation and Maint
   - **Panel, protection and grounding:** panel anatomy, breaker sizing, ground rod and test sequences.
   - **Oral questioning drill.**
 - **Mock assessment:** a timed run from job order to oral questions, scored Competent / Not yet competent with critical items.
+- **Achievement chart self-check** on the Basic, Common and Core pages, with links to the days that teach each element.
+- **Study tools:** calculators (breaker and wire for a load, continuous and motor loads, dwelling load, voltage drop, offsets, kWh meter, materials), a review quiz, flashcards and a PEC quick reference.
 
 ## Run it
 
@@ -22,4 +25,4 @@ Progress is saved in the browser's local storage only.
 
 ## Disclaimer
 
-Self-study practice tool, not official TESDA material. Philippine Electrical Code values are taken from study sources and marked *verify in PEC*. Confirm them in your own PEC Part 1 copy and follow your trainer's conventions.
+Self-study practice tool, not official TESDA material. Philippine Electrical Code values tagged *PEC 2017 scan* were matched to a scan of PEC 2017 Part 1; values tagged *verify in PEC* come from study sources. Confirm them in your own PEC Part 1 copy and follow your trainer's conventions.

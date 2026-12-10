@@ -117,14 +117,14 @@ function runGround(el) {
   function out(h) { $(".go", el).innerHTML = h; }
   $(".gh", el).onclick = () => { if (depth >= 2.4) return out(`<div class="note">The rod is fully driven: top at grade.</div>`); depth = Math.min(2.4, +(depth + 0.3).toFixed(1)); draw(); };
   $(".gm", el).onclick = () => {
-    if (depth < 2.4) return out(`<div class="note warn">Drive the full 2.4 m first (as reported for PEC 2.50.3.3).</div>`);
+    if (depth < 2.4) return out(`<div class="note warn">Drive the full 2.4 m first (PEC 2.50.3.4(G): at least 2.4 m in contact with the soil).</div>`);
     if (R === null) R = [18, 22, 31, 38, 44][Math.floor(Math.random() * 5)];
     if (R <= 25) { Store.set("done.ground", true); return out(`<div class="res ok"><b>${R} Ω.</b> At or below 25 Ω: one rod is enough. Record the reading.</div>`); }
     out(`<div class="res no"><b>${R} Ω.</b> Above 25 Ω. What now?</div>
       <button class="opt" data-s="1.0">Drive a second rod 1.0 m away</button><button class="opt" data-s="1.8">Drive a second rod at least 1.8 m away and bond it</button><button class="opt" data-s="0">Pour salt water and accept it</button>`);
     $$("[data-s]", el).forEach(b => b.onclick = () => {
       const v = +b.dataset.s;
-      if (v >= 1.8) { second = true; draw(); Store.set("done.ground", true); out(`<div class="res ok"><b>Correct.</b> A supplemental electrode at least 1.8 m away satisfies the rule even if the pair still reads above 25 Ω (PEC 2.50.3.7 as reported, verify).</div>`); }
+      if (v >= 1.8) { second = true; draw(); Store.set("done.ground", true); out(`<div class="res ok"><b>Correct.</b> A supplemental electrode at least 1.8 m away satisfies the rule even if the pair still reads above 25 Ω (PEC 2.50.3.4(A)(2) and (3), verify).</div>`); }
       else out(`<div class="res no"><b>No.</b> ${v ? "Rods closer than 1.8 m share the same soil and barely help." : "Chemical shortcuts are not the code method."} Try again.</div>`);
     });
   };

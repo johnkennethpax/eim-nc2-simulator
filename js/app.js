@@ -111,22 +111,29 @@ function runMock(el) {
 
 /* ---------- Pages ---------- */
 function nav(cur) {
-  const items = [["home", "Home"], ["basic", "Basic"], ["common", "Common"], ["core", "Core"], ["mock", "Mock assessment"]];
+  const items = [["home", "Home"], ["days", "Days 1–26"], ["basic", "Basic"], ["common", "Common"], ["core", "Core"], ["mock", "Mock"], ["calc", "Calculators"], ["quiz", "Quiz"], ["cards", "Flashcards"], ["pec", "PEC"]];
   $("#nav").innerHTML = items.map(([k, t]) => `<a href="#${k}" class="${k === cur ? "on" : ""}">${t}</a>`).join("");
 }
 function groupProgress(g) { const m = MODS.filter(x => x.g === g); return [m.filter(x => Store.get("done." + x.id)).length, m.length]; }
 
 function home(main) {
-  main.innerHTML = `<div class="card"><h2>Become competent: how to use this</h2>
-    <ol><li>Take the <a href="#booth">Booth tour</a>: your booth, drawn from your photos.</li><li>Do the <a href="#wiring">Wiring lab</a> tasks 1 to 5 until each passes.</li>
+  const td = todayDay(), dn = DAYS.filter((d, i) => dayDone(i + 1)).length;
+  main.innerHTML = `${td ? `<div class="card"><p class="sm mute" style="margin:0">${td.label} · ${DATES[td.n - 1]}</p><h2>Day ${td.n}: ${esc(DAYS[td.n - 1].t)}</h2><p class="mute" style="margin:0 0 6px">${esc(DAYS[td.n - 1].s)}</p><a class="btn" href="#day${td.n}">Open Day ${td.n}</a><a class="btn alt" href="#days">All days</a></div>` : ""}
+    <div class="card"><h2>Become competent: how to use this</h2>
+    <ol><li>Each training day, open that day in <a href="#days">Days 1–26</a>: read the notes, pass the quick check, do the practice links.</li><li>Take the <a href="#booth">Booth tour</a>: your booth, drawn from your photos.</li><li>Do the <a href="#wiring">Wiring lab</a> tasks 1 to 5 until each passes.</li>
     <li>Clear the Basic and Common drills.</li><li>Run the <a href="#mock">Mock assessment</a> until you score Competent twice in a row.</li></ol></div>
     <div class="card"><h2>How you will be assessed</h2>
     <ul class="sm"><li>Methods for every core unit: direct observation, oral questions on underpinning knowledge, demonstration or practical activity, and a written test.</li>
     <li>It can be done in a simulated workplace like your booth, individually or in a team, under limited supervision.</li>
     <li>The self-assessment guide marks critical items such as confirming instructions, interpreting plans, using PPE, installing conduit and fittings to standard, terminating and splicing to standard, reporting defective materials, and commissioning.</li>
     <li>Your trainer's achievement chart gets a <b>C</b> per element once you show it.</li></ul></div>
-    <div class="grid">${Object.entries(GROUPS).map(([k, g]) => { const [a, b] = groupProgress(k); return `<a class="mod ${a === b ? "done" : ""}" href="#${k}"><b>${g.t}</b><span>${g.h} · ${a}/${b} modules done</span><div class="bar"><i style="width:${(a / b) * 100}%"></i></div></a>`; }).join("")}
+    <div class="grid"><a class="mod ${dn === DAYS.length ? "done" : ""}" href="#days"><b>Days 1–26</b><span>Daily notes, quick checks and practice · ${dn}/${DAYS.length} days done</span><div class="bar"><i style="width:${(dn / DAYS.length) * 100}%"></i></div></a>${Object.entries(GROUPS).map(([k, g]) => { const [a, b] = groupProgress(k); return `<a class="mod ${a === b ? "done" : ""}" href="#${k}"><b>${g.t}</b><span>${g.h} · ${a}/${b} modules done</span><div class="bar"><i style="width:${(a / b) * 100}%"></i></div></a>`; }).join("")}
     <a class="mod ${Store.get("done.mock") ? "done" : ""}" href="#mock"><b>Mock assessment</b><span>${Store.get("mock.best") ? "Best: " + (Store.get("mock.best").ok ? "Competent" : "Not yet") + " · " + Store.get("mock.best").time : "Not taken yet"}</span></a></div>
+    <h2 style="font-size:1.05rem;margin:16px 0 8px">Study tools</h2>
+    <div class="grid"><a class="mod" href="#calc"><b>Calculators</b><span>Breaker for a load, load computation, voltage drop, offsets, Ohm's law and more</span></a>
+    <a class="mod" href="#quiz"><b>Review quiz</b><span>${QUIZ.length} questions from all days${Store.get("quiz.best", null) !== null ? " · best " + Store.get("quiz.best") + "/" + QUIZ.length : ""}</span></a>
+    <a class="mod" href="#cards"><b>Flashcards</b><span>${CARDS.length} formulas and code values</span></a>
+    <a class="mod" href="#pec"><b>PEC quick reference</b><span>Values with section numbers, filterable</span></a></div>
     <div class="card" style="margin-top:12px"><h2>Reset</h2><p class="sm mute">Progress is saved in this browser only.</p><button class="btn alt rst">Reset all progress</button></div>`;
   let arm = false;
   $(".rst", main).onclick = e => { if (!arm) { arm = true; e.target.textContent = "Tap again to erase everything"; return; } Store.d = {}; Store.save(); toast("Progress reset"); home(main); };
@@ -134,7 +141,9 @@ function home(main) {
 function group(main, g) {
   const G = GROUPS[g];
   main.innerHTML = `<div class="card"><h2>${G.t} <span class="tag">${G.h}</span></h2><p class="mute">${G.d}</p></div>
-    <div class="grid">${MODS.filter(m => m.g === g).map(m => `<a class="mod ${Store.get("done." + m.id) ? "done" : ""}" href="#${m.id}"><b>${esc(m.t)}</b><span>${esc(m.d)}</span></a>`).join("")}</div>`;
+    <div class="grid">${MODS.filter(m => m.g === g).map(m => `<a class="mod ${Store.get("done." + m.id) ? "done" : ""}" href="#${m.id}"><b>${esc(m.t)}</b><span>${esc(m.d)}</span></a>`).join("")}</div>
+    <div class="card chart" style="margin-top:12px"></div>`;
+  chartCard($(".chart", main), g);
 }
 function module(main, m) {
   main.innerHTML = `<p style="margin:0 0 8px"><a href="#${m.g}">← ${GROUPS[m.g].t}</a></p><div class="card"><h2>${esc(m.t)}${Store.get("done." + m.id) ? " ✓" : ""}</h2>
@@ -143,9 +152,12 @@ function module(main, m) {
 }
 function route() {
   const h = (location.hash || "#home").slice(1), main = $("#main");
-  const m = MODS.find(x => x.id === h);
-  nav(m ? m.g : h);
+  const m = MODS.find(x => x.id === h), dm = /^day(\d+)$/.exec(h);
+  const PAGES = { days: daysPage, calc: calcPage, quiz: quizPage, cards: cardsPage, pec: pecPage };
+  nav(m ? m.g : dm ? "days" : h);
   if (m) module(main, m);
+  else if (dm) dayPage(main, +dm[1]);
+  else if (PAGES[h]) PAGES[h](main);
   else if (GROUPS[h]) group(main, h);
   else if (h === "mock") { main.innerHTML = ""; runMock(main); }
   else home(main);
