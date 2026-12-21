@@ -24,7 +24,7 @@ const MODS = [
   { id: "booth", g: "core", t: "Booth tour", d: "Your booth, drawn from your photos: 12 parts explained", el: "All three core units", run: el => runExplore(el, SCENES.booth, { onDone: () => done("booth") }) },
   { id: "rough", g: "core", t: "Roughing-in lab", d: "Offset bender, bend counter, strap checker, PVC and pulling steps", el: "Core 1 · Install PVC conduit; Prepare for cable pulling; Wiring layout",
     run: el => subTabs(el, [{ t: "Offset bender", run: runBender }, { t: "Bend counter", run: runBends }, { t: "Strap checker", run: runStraps },
-      { t: "PVC run steps", run: b => runSeq(b, SEQ.pvc, { report: rep("rough") }) }, { t: "Wire pulling steps", run: b => runSeq(b, SEQ.pull) }], "rough") },
+      { t: "PVC run", run: b => runPvc(b, { report: rep("rough") }) }, { t: "Wire pulling steps", run: b => runSeq(b, SEQ.pull) }], "rough") },
   { id: "wiring", g: "core", t: "Wiring lab", d: "Wire S1, two-gang, 3-way, outlets and the full booth; meter and function test", el: "Core 2 · Install lighting fixture and auxiliary outlet; Core 3 · Install wiring devices, switches",
     run: el => WL.mount(el, { onCheck: r => { if (r.ok) { const k = Store.get("wl.task", "t1"); Store.set("wlpass." + k, true); if (k === "t5") done("wiring"); } } }) },
   { id: "panel", g: "core", t: "Panel, protection and grounding", d: "Panel anatomy, breaker sizing, ground rod, panel and testing steps", el: "Core 1 · Install distribution panel; Core 2 · Install protective devices, grounding",
@@ -76,7 +76,7 @@ function runMock(el) {
     if (st.k === "ppe") runPick(box, PICK.ppe, { onDone: after(r => r.pass, r => (r.pass ? "Correct PPE" : `${r.miss} missing, ${r.extra} wrong`)) });
     if (st.k === "tools") runPick(box, PICK.tools, { maxMiss: 1, maxExtra: 0, onDone: after(r => r.pass, r => `${r.miss} missing, ${r.extra} unnecessary`) });
     if (st.k === "plan") runMCQ(box, Q.drawings.filter(q => q.fig), { take: 3, passRatio: 0.66, onDone: after(r => r.pass, r => `${r.score}/${r.total} symbols`) });
-    if (st.k === "rough") runSeq(box, SEQ.pvc, { maxMist: 2, onDone: after(r => r.pass, r => `${r.mist} order mistakes`) });
+    if (st.k === "rough") runPvc(box, { mock: true, maxMist: 2, onDone: after(r => r.pass, r => `${r.mist} order mistakes`) });
     if (st.k === "wire") {
       box.innerHTML = `<p class="sm mute">The MAIN is locked out. Wire everything in the job order. Use the meter (Ω) to check continuity if you like. Press “I'm done wiring” when finished.</p><div class="wb"></div>`;
       WL.mount($(".wb", box), { task: "t5", mock: true, phase: "wire", state: M.wl, onWired: S => next({ pass: S.wires.length > 0, detail: `${S.wires.length} conductors installed` }) });

@@ -51,6 +51,15 @@ async def main():
             await pg.wait_for_timeout(120)
         print(f"routes loaded: {len(ROUTES)}")
 
+        await pg.evaluate("location.hash='#rough'"); await pg.wait_for_timeout(200)
+        await pg.click("text=PVC run")
+        for tool, zone, pos in [("mark","wall",None),("box","wall",None),("saw","run",(60,16)),("ream","end",None),("heat","run",(60,16)),("fit","run",(60,16)),("cem","joint",None),("con","box",None),("str","run",(60,16)),("lvl","run",(60,16))]:
+            await pg.click(f".pvtray [data-t={tool}]")
+            await pg.locator(f".pv [data-z={zone}]").first.click(force=True, position={"x": pos[0], "y": pos[1]} if pos else None)
+        res = await pg.inner_text(".res")
+        print("pvc board:", res[:28])
+        if "0 mistakes" not in res: fails.append("pvc board")
+
         # Day pages: every day renders notes and a quick check; passing one stores it
         n_days = await pg.evaluate("DAYS.length")
         if n_days != 26: fails.append(f"days: {n_days}")

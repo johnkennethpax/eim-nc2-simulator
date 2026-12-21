@@ -18,7 +18,8 @@ js/wiring.js    WL: wiring-lab circuit simulator
                 - check(): runs every switch combination per task goal (truth table) + outlet tests + inspect
                 - TASKS t1..t5 with component positions, goals and answer wiring (sol)
                 - mount(el, {task, mock, phase:'free'|'wire'|'energize', state, onCheck, onWired})
-js/labs.js      runBender (PVC offset), runBends (360° counter), runStraps, runSizing (breaker/wire), runGround (rod + 25 Ω rule)
+js/labs.js      runBender (PVC offset), runBends (360° counter), runStraps, runSizing (breaker/wire), runGround (rod + 25 Ω rule),
+                runPvc (interactive PVC run: pick equipment from the tray, tap or drop it on the wall board; PLAN lists tool+zone per step)
 js/days.js      Day 1–26 notes (DATES, DAYS: key points, code cards, practice links `go`, quick-check `q`, checklist),
                 CHART (achievement chart, shown on group pages), calculators (CALCS, sub-tab key "calc"), QUIZ, CARDS, REF;
                 pages daysPage, dayPage, calcPage, quizPage, cardsPage, pecPage, chartCard

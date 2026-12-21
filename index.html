@@ -138,6 +138,21 @@ main.pg{animation:pgin .3s ease both}
 #splash .ld i{display:block;height:100%;width:40%;border-radius:3px;background:#8db2ff;animation:sweep 1.1s ease-in-out infinite}
 @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
 @keyframes breathe{50%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(255,255,255,.06)}}
+/* interactive PVC board */
+.pv{display:block;width:100%;height:auto;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);touch-action:manipulation}
+.pv .wall{fill:var(--card);cursor:default}.pv .cap{font-size:11px;fill:var(--mute)}
+.pv .bx{fill:color-mix(in srgb,var(--mute) 30%,var(--card));stroke:var(--ink);stroke-width:2}.pv .sc{fill:var(--ink)}
+.pv .pipe{fill:none;stroke:#9db4cb;stroke-width:14;stroke-linejoin:round}
+.pv .mark{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:6 5}
+.pv .cp{fill:#c8d6e5;stroke:var(--ink);stroke-width:1.5}.pv .jt{fill:#f59e0b}.pv .cn{fill:#64748b;stroke:var(--ink);stroke-width:1.5}
+.pv .sr{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.pv .wr{fill:none;stroke:#f97316;stroke-width:2.5;stroke-linejoin:round}
+.pv .lv{fill:#fde68a;stroke:var(--ink);stroke-width:1.5}.pv .bb{fill:#16a34a}.pv .ring{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:3 3}
+.pv .zone{fill:transparent;stroke:none;cursor:pointer}
+.pv.sel .zone{stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 4;fill:color-mix(in srgb,var(--acc) 10%,transparent)}
+.pv .nw{animation:pvin .6s ease both;transform-box:fill-box;transform-origin:center}
+@keyframes pvin{from{opacity:0;transform:scale(.92)}}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.pvbar .btn{margin:0;min-height:34px}
+.pvhint{margin:8px 0 0}.pvh{font-size:.95rem;margin:14px 0 4px}.pvtray .pick{min-height:56px;cursor:grab}
 footer.site{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);color:var(--ink);font-size:inherit;padding:0;max-width:none}
 footer.site .in{max-width:980px;margin:0 auto;padding:16px 18px 20px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:.8rem;color:var(--mute)}
 footer.site .dot{display:none}footer.site .in{flex-direction:column;align-items:center;gap:2px}@media(min-width:700px){footer.site .dot{display:inline}footer.site .in{flex-direction:row;gap:4px 10px}}
