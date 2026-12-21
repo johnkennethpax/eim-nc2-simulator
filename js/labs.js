@@ -132,68 +132,102 @@ function runGround(el) {
   draw();
 }
 
-/* ---------- Interactive PVC run: pick equipment from the tray, apply it to the board ---------- */
+/* ---------- Interactive PVC run: illustrated 2.5D wall, picture tool tray, guided steps ---------- */
 function runPvc(el, opt = {}) {
-  const TOOLS = [
-    ["mark", "Plan & level marker", "Mark the route"], ["box", "Boxes & screws", "Mount boxes"], ["saw", "Tape & hacksaw", "Measure and cut"],
-    ["ream", "Reaming tool", "Deburr cut ends"], ["heat", "Heat gun & bending spring", "Bend conduit"], ["fit", "Conduit & coupling", "Assemble the run"],
-    ["cem", "PVC cement & brush", "Glue joints"], ["con", "Connectors", "Join conduit to box"], ["str", "Straps & screws", "Support the run"],
-    ["lvl", "Level & pull wire", "Check, leave pull wire"], ["ham", "Claw hammer", "Drive nails"], ["wr", "Pipe wrench", "Threaded metal pipe"],
-    ["strip", "Wire stripper", "Strip insulation"], ["torch", "Blow torch", "Soldering, brazing"]];
-  const PLAN = [["mark", "wall"], ["box", "wall"], ["saw", "run"], ["ream", "end"], ["heat", "run"], ["fit", "run"], ["cem", "joint"], ["con", "box"], ["str", "run"], ["lvl", "run"]];
-  const steps = SEQ.pvc.steps, order = shuffle(TOOLS.map((t, i) => i)), ZN = { wall: "the wall", run: "the conduit run", box: "the boxes", end: "the cut ends", joint: "the joints" };
-  let n = 0, mist = 0, sel = null, hints = !opt.mock, msg = "";
-  const nm = id => TOOLS.find(t => t[0] === id)[1];
-  function board() {
-    const P = [], add = (min, s) => { if (n >= min) P.push(s.replace("<", `<${""}`).replace(/^<(\w+)/, (m, tag) => `<${tag}${n === min ? ' class="nw"' : ""}`)); };
-    const zone = (min, z, s) => { if (n >= min) P.push(s.replace(/^<(\w+)/, `<$1 data-z="${z}" class="zone"`)); };
-    P.push(`<rect data-z="wall" class="wall" x="0" y="0" width="640" height="290"/>`, `<text x="12" y="20" class="cap">Wall elevation</text>`);
-    add(1, `<g><path class="mark" d="M104 140H536"/><path class="mark" d="M104 126v28M536 126v28"/></g>`);
-    add(2, `<g><rect class="bx" x="40" y="118" width="64" height="104" rx="3"/><rect class="bx" x="536" y="118" width="64" height="104" rx="3"/><circle class="sc" cx="52" cy="130" r="3"/><circle class="sc" cx="52" cy="210" r="3"/><circle class="sc" cx="588" cy="130" r="3"/><circle class="sc" cx="588" cy="210" r="3"/><text class="cap" x="52" y="240">Box A</text><text class="cap" x="548" y="240">Box B</text></g>`);
-    if (n >= 3 && n < 5) add(3, `<g><path class="pipe" d="M150 140H316M322 140H490"/></g>`);
-    if (n >= 5) add(5, `<g><path class="pipe" d="M105 170H130L150 140H316M322 140H490L510 170H535"/></g>`);
-    if (n === 4) P.push([150, 316, 322, 490].map(x => `<circle class="ring nw" cx="${x}" cy="140" r="10"/>`).join(""));
-    add(6, `<rect class="cp" x="308" y="130" width="22" height="20" rx="3"/>`);
-    add(7, `<g><rect class="jt" x="304" y="129" width="5" height="22"/><rect class="jt" x="329" y="129" width="5" height="22"/></g>`);
-    add(8, `<g><rect class="cn" x="98" y="162" width="14" height="16" rx="2"/><rect class="cn" x="528" y="162" width="14" height="16" rx="2"/></g>`);
-    add(9, `<g>${[122, 232, 408, 518].map(x => `<path class="sr" d="M${x - 7} ${x < 200 || x > 500 ? 171 : 141}v-14h14v14"/>`).join("")}</g>`.replace(/M(\d+) 171/g, "M$1 176").replace(/ 141v/g, " 148v"));
-    add(10, `<g><path class="wr" d="M92 170H130L150 140H490L510 170H548"/><rect class="lv" x="250" y="106" width="140" height="16" rx="3"/><circle class="bb" cx="320" cy="114" r="5"/></g>`);
-    zone(2, "run", `<rect x="130" y="124" width="380" height="32"/>`); zone(2, "box", `<rect x="40" y="118" width="64" height="104"/>`); zone(2, "box", `<rect x="536" y="118" width="64" height="104"/>`);
-    if (n >= 3) (n >= 5 ? [105, 319, 535] : [150, 319, 490]).forEach(x => zone(3, "end", `<circle cx="${x}" cy="${n >= 5 && x !== 319 ? 170 : 140}" r="${x === 319 ? 9 : 11}"/>`));
-    zone(6, "joint", `<circle cx="319" cy="140" r="18"/>`);
-    return `<svg class="pv ${sel ? "sel" : ""}" viewBox="0 0 640 260" role="img" aria-label="Conduit run board">${P.join("")}</svg>`;
+  const I = {
+    mark: '<rect x="5" y="18" width="38" height="11" rx="2" fill="#fde68a"/><circle cx="24" cy="23.5" r="3.4" fill="#16a34a" stroke="none"/><path d="M9 38 32 34l4 4-23 5z" fill="#f59e0b"/>',
+    box: '<rect x="9" y="8" width="30" height="32" rx="3" fill="#cbd5e1"/><circle cx="14" cy="13" r="1.8" fill="currentColor"/><circle cx="34" cy="13" r="1.8" fill="currentColor"/><circle cx="14" cy="35" r="1.8" fill="currentColor"/><circle cx="34" cy="35" r="1.8" fill="currentColor"/><circle cx="24" cy="24" r="6"/>',
+    saw: '<rect x="4" y="10" width="10" height="10" rx="2" fill="#f59e0b"/><path d="M12 15h28v19M6 34h36"/><path d="M8 38l2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4" stroke-width="1.6"/>',
+    ream: '<path d="M8 40 30 18l4 4L12 44z" fill="#94a3b8"/><path d="M30 18l6-8 4 4-8 6z" fill="#f59e0b"/><path d="M14 30l6 6M18 26l6 6" stroke-width="1.6"/>',
+    heat: '<rect x="5" y="14" width="26" height="14" rx="4" fill="#fca5a5"/><path d="M31 17h8v8h-8z" fill="#94a3b8"/><path d="M13 28v12h8V28" fill="#fca5a5"/><path d="M42 17c2 2 2 6 0 8M45 14c3 3 3 10 0 13" stroke="#ef4444"/>',
+    fit: '<rect x="3" y="19" width="16" height="10" fill="#bfd0e0"/><rect x="29" y="19" width="16" height="10" fill="#bfd0e0"/><rect x="15" y="14" width="18" height="20" rx="3" fill="#e2e8f0"/>',
+    cem: '<rect x="7" y="18" width="20" height="24" rx="3" fill="#fbbf24"/><rect x="7" y="13" width="20" height="6" rx="2" fill="#94a3b8"/><path d="M31 42 38 20" stroke-width="3.4"/><rect x="33" y="10" width="9" height="11" rx="1.5" fill="#475569" transform="rotate(18 37 15)"/>',
+    con: '<rect x="3" y="19" width="14" height="10" fill="#bfd0e0"/><path d="M17 13h9l5 6v10l-5 6h-9z" fill="#64748b"/><rect x="31" y="21" width="12" height="6" fill="#64748b"/>',
+    str: '<path d="M10 36V21a14 14 0 0 1 28 0v15" stroke-width="3.4"/><circle cx="10" cy="39" r="3" fill="#e2e8f0"/><circle cx="38" cy="39" r="3" fill="#e2e8f0"/>',
+    lvl: '<rect x="4" y="9" width="40" height="13" rx="2" fill="#fde68a"/><rect x="17" y="12" width="14" height="7" rx="3.5" fill="#fff"/><circle cx="24" cy="15.5" r="2.3" fill="#16a34a" stroke="none"/><path d="M6 36c4-7 8 7 12 0s8 7 12 0 6 5 12 0" stroke="#f97316"/>',
+    ham: '<rect x="7" y="7" width="26" height="11" rx="2" fill="#94a3b8"/><path d="M20 18v24" stroke-width="5" stroke="#b45309"/>',
+    wr: '<path d="M12 41 30 15" stroke-width="6"/><path d="M27 7a9 9 0 0 1 14 9l-7-2-4 4-2-7z" fill="#94a3b8"/>',
+    strip: '<path d="M17 5l8 19-8 19M33 5l-8 19 8 19"/><path d="M10 38l7 7M38 38l-7 7" stroke-width="4" stroke="#ef4444"/>',
+    torch: '<rect x="8" y="26" width="13" height="16" rx="3" fill="#94a3b8"/><path d="M21 30h11v7H21z" fill="#64748b"/><path d="M33 34c5-3 5-9 0-14 7 2 10 9 6 14z" fill="#f97316" stroke="#ef4444"/>'
+  };
+  const icon = id => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[id]}</svg>`;
+  const NAMES = { mark: "Plan & level marker", box: "Boxes & screws", saw: "Tape & hacksaw", ream: "Reaming tool", heat: "Heat gun & bending spring", fit: "Conduit & coupling", cem: "PVC cement & brush", con: "Connectors", str: "Straps & screws", lvl: "Level & pull wire", ham: "Claw hammer", wr: "Pipe wrench", strip: "Wire stripper", torch: "Blow torch" };
+  const ZN = { wall: "the wall", run: "the pipe", box: "the boxes", end: "the cut ends", joint: "the joint" };
+  const STEPS = [
+    { tool: "mark", z: "wall", t: "Mark the route", do: "Using the plan and the level, draw a straight line on the wall from Box A to Box B. The pipe will follow this line.", why: "A marked, level line keeps the pipe straight.", ok: "The route is marked." },
+    { tool: "box", z: "wall", t: "Mount the boxes", do: "Screw one box at each end of the line. Keep each box level (not tilted) and plumb (straight up and down).", why: "Pipes connect to boxes, so the boxes go in first.", ok: "Both boxes are mounted." },
+    { tool: "saw", z: "run", t: "Measure and cut the pipe", do: "Measure the gap between the boxes with the tape. Cut the pipe with the hacksaw, straight across and not at an angle.", why: "A square cut lets the pipe seat fully in fittings.", ok: "The pipe is cut to length." },
+    { tool: "ream", z: "end", t: "Smooth the cut ends", do: "Cutting leaves rough edges. Use the reaming tool to smooth the inside and outside of every cut end.", why: "Sharp edges can damage the wire insulation later.", ok: "The cut ends are smooth." },
+    { tool: "heat", z: "run", t: "Bend the pipe", do: "Warm the pipe evenly with the heat gun, then bend it gently over the spring so it can turn into the box.", why: "PVC softens fast. Heat slowly or it will kink.", ok: "The pipe is bent to enter each box." },
+    { tool: "fit", z: "run", t: "Dry-fit the run", do: "Place the whole run on the wall without glue and join the two pieces with a coupling. Check that everything fits.", why: "Fixing a mistake is easy before the cement is on.", ok: "The run fits." },
+    { tool: "cem", z: "joint", t: "Cement the joint", do: "Brush cement on the pipe end and inside the coupling. Push the pipe in fully with a quarter turn and hold a few seconds.", why: "Cement welds PVC together, and it sets quickly.", ok: "The joint is cemented." },
+    { tool: "con", z: "box", t: "Connect to the boxes", do: "Fit a connector where the pipe meets each box so the pipe is held firmly to the box.", why: "The pipe must not pull out of the box.", ok: "The pipe is secured to both boxes." },
+    { tool: "str", z: "run", t: "Strap the pipe", do: "Fix straps close to each box and along the run so the pipe cannot sag.", why: "The code sets the maximum space between supports.", ok: "The pipe is strapped." },
+    { tool: "lvl", z: "run", t: "Check and leave a pull wire", do: "Check with the level that the run is straight. Then push a pull wire through, ready for pulling the cables.", why: "The pull wire makes wiring easier later.", ok: "Checked, with a pull wire left inside." }
+  ];
+  const order = shuffle(Object.keys(NAMES)), ntools = STEPS.map(s => s.tool);
+  let n = 0, mist = 0, sel = null, guide = !opt.mock, msg = "", bad = false;
+  const zones = () => {
+    const Z = [["wall", `<rect x="30" y="34" width="580" height="240" rx="8"/>`, 320, 64, "Wall"]];
+    if (n >= 2) Z.push(["run", `<rect x="132" y="134" width="378" height="44" rx="22"/>`, 320, 124, "Pipe"], ["box", `<rect x="44" y="120" width="62" height="106" rx="3"/>`, 75, 112, "Box A"], ["box", `<rect x="534" y="120" width="62" height="106" rx="3"/>`, 565, 112, "Box B"]);
+    if (n >= 3) (n >= 5 ? [[116, 186], [319, 156], [524, 186]] : [[162, 156], [319, 156], [478, 156]]).forEach(([x, y], i) => Z.push(["end", `<circle cx="${x}" cy="${y}" r="${i === 1 ? 10 : 12}"/>`, x, y + 34, "Cut end"]));
+    if (n >= 6) Z.push(["joint", `<circle cx="319" cy="156" r="20"/>`, 319, 200, "Joint"]);
+    return Z;
+  };
+  function scene() {
+    const P = [], add = (min, g) => { if (n >= min) P.push(n === min ? g.replace(/^<g/, '<g class="nw"') : g); };
+    const pipe = d => `<g><path class="po" d="${d}"/><path class="pb" d="${d}"/><path class="ph" d="${d}" transform="translate(0,-3)"/></g>`;
+    let blocks = ""; for (let r = 0; r < 9; r++) { const y = 34 + r * 26.7; blocks += `<path d="M30 ${y}H610"/>`; for (let x = 30 + (r % 2 ? 0 : 36); x < 610; x += 72) blocks += `<path d="M${x} ${y}v26.7"/>`; }
+    P.push(`<rect class="wl" x="30" y="34" width="580" height="240"/><g class="bk">${blocks}</g><path class="fl" d="M0 274H640V360H0z"/><path class="sk" d="M30 274H610"/><text x="38" y="26" class="cap">Concrete hollow block wall, seen from the front</text>`);
+    add(1, `<g><path class="mark" d="M106 156H534"/><path class="mark" d="M106 142v28M534 142v28"/></g>`);
+    add(2, `<g>${[[44, 0], [534, 0]].map(([x]) => `<path class="bt" d="M${x} 120l10-10h62l-10 10z"/><path class="bs" d="M${x + 62} 120l10-10v106l-10 10z"/><rect class="bf" x="${x}" y="120" width="62" height="106" rx="2"/><circle class="sc" cx="${x + 10}" cy="130" r="3"/><circle class="sc" cx="${x + 52}" cy="130" r="3"/><circle class="sc" cx="${x + 10}" cy="216" r="3"/><circle class="sc" cx="${x + 52}" cy="216" r="3"/><circle class="ko" cx="${x === 44 ? x + 62 : x}" cy="186" r="7"/>`).join("")}<text class="cap" x="62" y="246">Box A</text><text class="cap" x="552" y="246">Box B</text></g>`);
+    if (n >= 3 && n < 5) add(3, pipe("M162 156H316M322 156H478"));
+    if (n >= 5) add(5, pipe("M110 186H132L162 156H316M322 156H478L508 186H530"));
+    add(3, `<g class="dm"><path d="M106 212H534M106 206v12M534 206v12"/><text x="320" y="230" text-anchor="middle" class="cap">length measured, then cut</text></g>`.replace('class="dm"', 'class="dm"'));
+    if (n === 4) P.push(`<g class="nw">${[162, 316, 322, 478].map(x => `<circle class="ring" cx="${x}" cy="156" r="11"/>`).join("")}</g>`);
+    add(6, `<g><rect class="cp" x="307" y="145" width="24" height="22" rx="4"/></g>`);
+    add(7, `<g><rect class="jt" x="302" y="143" width="6" height="26" rx="1"/><rect class="jt" x="330" y="143" width="6" height="26" rx="1"/></g>`);
+    add(8, `<g><path class="cn" d="M106 177h14v18h-14z"/><path class="cn" d="M520 177h14v18h-14z"/></g>`);
+    add(9, `<g>${[[128, 186], [236, 156], [404, 156], [512, 186]].map(([x, y]) => `<rect class="sr" x="${x - 4}" y="${y - 14}" width="8" height="28" rx="2"/><circle class="ss" cx="${x}" cy="${y}" r="2"/>`).join("")}</g>`);
+    add(10, `<g><path class="wr" d="M96 186H132L162 156H478L508 186H544"/><rect class="lv" x="250" y="112" width="140" height="18" rx="3"/><rect class="vl" x="302" y="116" width="36" height="10" rx="5"/><circle class="bb" cx="320" cy="121" r="3.6"/></g>`);
+    const Z = zones(), cur = STEPS[n], tz = cur && guide ? Z.filter(z => z[0] === cur.z) : [];
+    tz.forEach(([z, shape, x, y]) => P.push(shape.replace(/^<(\w+)/, '<$1 class="tg"')));
+    if (tz.length) { const [, , x, y] = tz[0], ty = cur.z === "wall" ? 100 : y - 30; P.push(`<g transform="translate(${cur.z === "wall" ? 320 : x} ${ty})"><g class="tp"><rect x="-44" y="-14" width="88" height="22" rx="11"/><text y="1" text-anchor="middle">Tap here</text><path d="M-6 8h12l-6 8z"/></g></g>`); }
+    Z.forEach(([z, shape, x, y, lab]) => { P.push(shape.replace(/^<(\w+)/, `<$1 data-z="${z}" class="zone"`)); if (z !== "wall") P.push(`<text class="zl" x="${x}" y="${y}" text-anchor="middle">${lab}</text>`); });
+    return `<svg class="pv ${sel ? "sel" : ""} ${bad ? "shake" : ""}" viewBox="0 0 640 360" role="img" aria-label="Wall with two boxes, ready for the conduit run">${P.join("")}</svg>`;
   }
   function draw() {
-    const done = n >= steps.length, pass = mist <= (opt.maxMist ?? 2);
-    el.innerHTML = `<p class="mute">${esc(SEQ.pvc.intro)}</p>
-      <div class="pvbar"><span class="sm"><b>Step ${Math.min(n + 1, steps.length)} of ${steps.length}</b> · Mistakes: ${mist}</span>${opt.mock ? "" : `<button class="btn alt sm hb">Hints: ${hints ? "On" : "Off"}</button>`}</div>
-      <div class="bar"><i style="width:${(n / steps.length) * 100}%"></i></div>
-      <p class="pvhint sm">${done ? "Run complete." : hints ? `<b>Next:</b> ${esc(steps[n])}` : sel ? `Selected: <b>${esc(nm(sel))}</b>. Tap where it is used on the board.` : "Pick equipment from the tray, then tap or drop it on the board."}</p>
-      ${board()}
-      <div class="fb">${msg}</div>
-      <h3 class="pvh">Equipment tray</h3>
-      <div class="pickgrid pvtray">${order.map(i => { const [id, name, use] = TOOLS[i]; return `<button class="pick ${sel === id ? "on" : ""}" data-t="${id}" draggable="true"><b>${esc(name)}</b><br><span class="sm mute">${esc(use)}</span></button>`; }).join("")}</div>
-      ${n ? `<h3 class="pvh">Job log</h3><ol class="seqdone">${steps.slice(0, n).map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+    const done = n >= STEPS.length, pass = mist <= (opt.maxMist ?? 2), cur = STEPS[n];
+    const card = done ? `<div class="stepcard ok"><div class="sn">&#10003;</div><div><h3>The conduit run is installed</h3><p>Roughing-in comes first. The wires are pulled and connected after this, in the wiring lab.</p></div></div>`
+      : `<div class="stepcard"><div class="sn">${n + 1}</div><div>${guide ? `<h3>${esc(cur.t)}</h3><p>${esc(cur.do)}</p><p class="why"><b>Why:</b> ${esc(cur.why)}</p><p class="tapit">Select <b>${esc(NAMES[cur.tool])}</b> in the tray, then tap <b>${ZN[cur.z]}</b> on the wall.</p>` : `<h3>Step ${n + 1} of ${STEPS.length}</h3><p>Choose the right equipment from the tray and use it on the wall. The guide is off.</p>${sel ? `<p class="tapit">Selected: <b>${esc(NAMES[sel])}</b>. Now tap where it is used.</p>` : ""}`}</div></div>`;
+    el.innerHTML = `<div class="pvbar"><span class="sm mute">Roughing-in: install a rigid PVC conduit run between two boxes</span>${opt.mock ? "" : `<button class="btn alt hb" aria-pressed="${guide}">Guide: ${guide ? "On" : "Off"}</button>`}</div>
+      <div class="dots" aria-label="Progress">${STEPS.map((s, i) => `<i class="${i < n ? "d" : i === n ? "c" : ""}"></i>`).join("")}<span class="sm mute">Mistakes: ${mist}</span></div>
+      ${card}<div class="pvstick">${scene()}<div class="pvmini">${done ? "Complete" : guide ? `<b>Step ${n + 1}:</b> ${esc(cur.t)} &middot; use the <b>${esc(NAMES[cur.tool])}</b>` : `<b>Step ${n + 1} of ${STEPS.length}</b>`}</div><div class="fb">${msg}</div></div>
+      <h3 class="pvh">Equipment tray <span class="sm mute">Tap an item, then tap the wall. You can also drag it.</span></h3>
+      <div class="tooltray pvtray">${order.map(id => `<button class="tool ${sel === id ? "on" : ""} ${guide && cur && cur.tool === id ? "hint" : ""}" data-t="${id}" draggable="true">${icon(id)}<b>${esc(NAMES[id])}</b></button>`).join("")}</div>
+      ${n ? `<h3 class="pvh">Job log</h3><ol class="seqdone">${STEPS.slice(0, n).map(s => `<li>${esc(s.t)}</li>`).join("")}</ol>` : ""}
       ${done ? `<div class="res ${pass ? "ok" : "no"}"><b>Done with ${mist} mistake${mist === 1 ? "" : "s"}.</b> ${pass ? "Good order." : "Practise this order again."}</div>${opt.onDone ? "" : `<button class="btn again">Start again</button>`}` : ""}`;
-    const hb = $(".hb", el); if (hb) hb.onclick = () => { hints = !hints; draw(); };
+    bad = false; msg = msg;
+    const hb = $(".hb", el); if (hb) hb.onclick = () => { guide = !guide; draw(); };
     const ag = $(".again", el); if (ag) ag.onclick = () => runPvc(el, opt);
     if (done) { if (opt.report) opt.report({ mist, pass }); if (opt.onDone) opt.onDone({ mist, pass }); return; }
-    $$(".pvtray .pick", el).forEach(b => { b.onclick = () => { sel = sel === b.dataset.t ? null : b.dataset.t; msg = ""; draw(); }; b.ondragstart = e => { e.dataTransfer.setData("text/plain", b.dataset.t); sel = b.dataset.t; }; });
-    const svg = $(".pv", el);
-    svg.onclick = e => { if (sel) apply(sel, (e.target.closest("[data-z]") || {}).dataset?.z || "wall"); };
+    $$(".tool", el).forEach(b => { b.onclick = () => { sel = sel === b.dataset.t ? null : b.dataset.t; msg = ""; draw(); }; b.ondragstart = e => { e.dataTransfer.setData("text/plain", b.dataset.t); sel = b.dataset.t; }; });
+    const svg = $(".pv", el), zOf = e => (e.target.closest("[data-z]") || {}).dataset?.z || "wall";
+    svg.onclick = e => { if (sel) apply(sel, zOf(e)); else { msg = `<div class="note">First pick equipment from the tray below.</div>`; draw(); } };
     svg.ondragover = e => e.preventDefault();
-    svg.ondrop = e => { e.preventDefault(); const t = e.dataTransfer.getData("text/plain"); if (t) apply(t, (e.target.closest("[data-z]") || {}).dataset?.z || "wall"); };
+    svg.ondrop = e => { e.preventDefault(); const t = e.dataTransfer.getData("text/plain"); if (t) apply(t, zOf(e)); };
   }
   function apply(tool, z) {
-    const [pt, pz] = PLAN[n];
-    if (tool === pt && z === pz) { n++; sel = null; msg = `<div class="note good">${esc(steps[n - 1])}: done.</div>`; return draw(); }
-    const j = PLAN.findIndex(([t, zz]) => t === tool && zz === z); mist++;
-    if (j > n) msg = `<div class="note warn">Not yet. Something has to happen before “${esc(steps[j])}”.</div>`;
-    else if (j >= 0 && j < n) { mist--; msg = `<div class="note">That part is already done.</div>`; }
-    else if (!PLAN.some(p => p[0] === tool)) msg = `<div class="note warn">${esc(nm(tool))} is not used for installing a PVC run.</div>`;
-    else if (tool === pt) msg = `<div class="note warn">Right equipment, wrong place. Use it on ${ZN[pz] && hints ? ZN[pz] : "a different part of the board"}.</div>`;
-    else msg = `<div class="note warn">Not that one. ${hints ? `This job needs the ${esc(nm(pt))}.` : "Check what the current step needs."}</div>`;
-    sel = null; draw();
+    const st = STEPS[n];
+    if (tool === st.tool && z === st.z) { n++; sel = null; msg = `<div class="note good"><b>Good.</b> ${esc(st.ok)}</div>`; return draw(); }
+    const j = STEPS.findIndex(s => s.tool === tool && s.z === z); bad = true; sel = null;
+    if (j >= 0 && j < n) { bad = false; msg = `<div class="note">That part is already done.</div>`; return draw(); }
+    mist++;
+    if (j > n) msg = `<div class="note warn"><b>Not yet.</b> ${guide ? `First: ${esc(st.t.toLowerCase())}.` : "Something has to happen before that."}</div>`;
+    else if (!ntools.includes(tool)) msg = `<div class="note warn"><b>${esc(NAMES[tool])}</b> is not used for installing a PVC run.${guide ? ` This step needs the ${esc(NAMES[st.tool])}.` : ""}</div>`;
+    else if (tool === st.tool) msg = `<div class="note warn"><b>Right equipment, wrong place.</b> ${guide ? `Use it on ${ZN[st.z]}.` : "Try another part of the wall."}</div>`;
+    else msg = `<div class="note warn"><b>Not that one.</b> ${guide ? `This step needs the ${esc(NAMES[st.tool])}.` : "Check what the step needs."}</div>`;
+    draw();
   }
   draw();
 }
