@@ -117,7 +117,13 @@ async def main():
                 await pg.click(f'.seqpool .opt:text-is("{s}")')
             await pg.click("text=Continue →")
 
-        await mcq(); await pick("ppe"); await pick("tools"); await mcq(); await seq("pvc")
+        async def pvc():
+            for tool, zone, pos in [("mark","wall",None),("box","wall",None),("saw","run",(60,16)),("ream","end",None),("heat","run",(60,16)),("fit","run",(60,16)),("cem","joint",None),("con","box",None),("str","run",(60,16)),("lvl","run",(60,16))]:
+                await pg.click(f".pvtray [data-t={tool}]")
+                await pg.locator(f".pv [data-z={zone}]").first.click(force=True, position={"x": pos[0], "y": pos[1]} if pos else None)
+            await pg.click("text=Continue →")
+
+        await mcq(); await pick("ppe"); await pick("tools"); await mcq(); await pvc()
         for a, b, c in await pg.evaluate("WL.TASKS.t5.sol"):
             await pg.click(f".cbtn[data-c={c}]"); await pg.click(f"[data-term='{a}']"); await pg.click(f"[data-term='{b}']")
         await pg.click("[data-a=donewire]")
