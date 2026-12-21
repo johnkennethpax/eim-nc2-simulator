@@ -110,15 +110,32 @@ function runMock(el) {
 }
 
 /* ---------- Pages ---------- */
+const MORE = [["quiz", "Review quiz", "Questions from all days"], ["calc", "Calculators", "Breaker, load, voltage drop and more"], ["cards", "Flashcards", "Formulas and code values"], ["pec", "PEC reference", "Values with section numbers"], ["about", "About", "What this is and who made it"]];
+const CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function moreMenu(open) {
+  const p = $("#mpanel"), b = $(".nmore"); if (!p || !b) return;
+  p.hidden = !open; b.setAttribute("aria-expanded", open);
+  if (open) { const r = b.getBoundingClientRect(); p.style.top = r.bottom + 6 + "px"; p.style.right = Math.max(8, innerWidth - r.right) + "px"; }
+}
 function nav(cur) {
-  const link = ([k, t]) => `<a href="#${k}" class="${k === cur ? "on" : ""} ${GROUPS[k] ? "gr-" + k : ""}">${t}</a>`;
-  const before = [["home", "Home"], ["days", "Days 1–26"]];
+  const link = ([k, t]) => `<a href="#${k}" class="${k === cur ? "on" : ""} ${GROUPS[k] ? "gr-" + k : ""}" ${k === cur ? 'aria-current="page"' : ""}>${t}</a>`;
   const chart = [["basic", "Basic"], ["common", "Common"], ["core", "Core"]];
-  const after = [["mock", "Mock"], ["calc", "Calculators"], ["quiz", "Quiz"], ["cards", "Flashcards"], ["pec", "PEC"], ["about", "About"]];
-  $("#nav").innerHTML = before.map(link).join("") +
+  const inMore = MORE.some(m => m[0] === cur);
+  $("#nav").innerHTML = [["home", "Home"], ["days", "Days 1–26"]].map(link).join("") +
     `<span class="ngrp" role="group" aria-label="Achievement Chart"><span class="glab">Achievement Chart</span>${chart.map(link).join("")}</span>` +
-    after.map(link).join("");
-  const on = $("#nav a.on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest" });
+    `<a href="#mock" class="nmock ${cur === "mock" ? "on" : ""}" ${cur === "mock" ? 'aria-current="page"' : ""}>Mock assessment</a>` +
+    `<button type="button" class="nmore ${inMore ? "on" : ""}" aria-haspopup="true" aria-expanded="false" aria-controls="mpanel">More ${CHEV}</button>`;
+  let p = $("#mpanel");
+  if (!p) {
+    p = document.createElement("div"); p.id = "mpanel"; p.className = "mpanel"; p.hidden = true; document.body.appendChild(p);
+    document.addEventListener("click", e => { if (!e.target.closest(".nmore") && !e.target.closest("#mpanel")) moreMenu(false); else if (e.target.closest("#mpanel a")) moreMenu(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { moreMenu(false); const b = $(".nmore"); if (b) b.focus(); } });
+    addEventListener("resize", () => moreMenu(false));
+  }
+  p.innerHTML = MORE.map(([k, t, d]) => `<a href="#${k}" class="${k === cur ? "on" : ""}"><b>${t}</b><span>${d}</span></a>`).join("");
+  $(".nmore").onclick = () => moreMenu(p.hidden);
+  moreMenu(false);
+  const on = $("#nav a.on, #nav button.on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
 function groupProgress(g) { const m = MODS.filter(x => x.g === g); return [m.filter(x => Store.get("done." + x.id)).length, m.length]; }
 
@@ -184,6 +201,7 @@ function route() {
   else if (h === "mock") { main.innerHTML = ""; runMock(main); }
   else home(main);
   window.scrollTo(0, 0);
+  main.classList.remove("pg"); void main.offsetWidth; main.classList.add("pg");
 }
 window.addEventListener("hashchange", route);
 route();
