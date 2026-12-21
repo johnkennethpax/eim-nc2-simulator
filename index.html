@@ -4,38 +4,47 @@
 <meta charset="utf-8">
 <title>EIM NC II Competency Simulator</title>
 <meta name="claude:search" content="A practice simulator for the TESDA Electrical Installation and Maintenance NC II assessment. Learners tour a wiring booth, wire switches, lamps and outlets on a virtual board, test with a meter, size breakers, bend PVC offsets and take a timed mock assessment. Basic, common and core competencies each have drills. Also called an electrician training simulator or wiring practice board.">
+<meta name="theme-color" content="#0f1b33">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--ink:#18202c;--mute:#5b6577;--line:#dde2ea;--acc:#1f5fbf;--accbg:#e8f0fc;--ok:#157347;--okbg:#e4f4ea;--bad:#b42318;--badbg:#fdeceb;--warn:#a15c07;--warnbg:#fff3dc;--board:#2b6a9c;--wire:#e8692a}
-@media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e6eaf2;--mute:#9aa5b8;--line:#2a3443;--acc:#6aa3ff;--accbg:#172640;--ok:#4cc38a;--okbg:#0f2a1d;--bad:#ff8a80;--badbg:#341614;--warn:#f0a94a;--warnbg:#33260f;--board:#1f4f78}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202e;--mute:#5a667a;--line:#e1e6ee;--acc:#1d4ed8;--acc2:#1e40af;--accbg:#eaf0fd;--hdr1:#0f1b33;--hdr2:#1c3159;--sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);--sh2:0 4px 12px rgba(16,24,40,.08);--ok:#157347;--okbg:#e4f4ea;--bad:#b42318;--badbg:#fdeceb;--warn:#a15c07;--warnbg:#fff3dc;--board:#2b6a9c;--wire:#e8692a}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1119;--card:#151b26;--hdr1:#0a0f1a;--hdr2:#142443;--acc2:#8db2ff;--sh:0 1px 2px rgba(0,0,0,.4);--sh2:0 4px 14px rgba(0,0,0,.45);--ink:#e6eaf2;--mute:#9aa5b8;--line:#2a3443;--acc:#6aa3ff;--accbg:#172640;--ok:#4cc38a;--okbg:#0f2a1d;--bad:#ff8a80;--badbg:#341614;--warn:#f0a94a;--warnbg:#33260f;--board:#1f4f78}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font:15.5px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{max-width:860px;margin:0 auto;padding:16px 14px 6px}header h1{font-size:1.25rem;margin:0}header p{margin:2px 0 0;color:var(--mute);font-size:.85rem}
-nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .in{max-width:860px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
-nav a{flex:0 0 auto;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:999px;font-size:.9rem}
-nav a.on{background:var(--acc);border-color:var(--acc);color:#fff}
-main{max-width:860px;margin:0 auto;padding:12px 12px 80px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
-.card h2{font-size:1.1rem;margin:0 0 6px}.card h3{font-size:1rem;margin:10px 0 6px}
+main a:not(.btn):not(.mod):not(.dbtn){color:var(--acc)}main a:not(.btn):not(.mod):not(.dbtn):hover{color:var(--acc2)}
+.top{background:linear-gradient(135deg,var(--hdr1),var(--hdr2));color:#fff}
+header{max-width:980px;margin:0 auto;padding:24px 18px 20px;display:flex;align-items:center;gap:16px}
+.logo{flex:0 0 auto;width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center}
+.logo svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9fb6e6;margin:0 0 3px}
+header h1{font-size:1.4rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0 0 4px;color:#fff}header p.hs{margin:0;color:#c3d0ec;font-size:.85rem}
+nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--sh)}
+nav .in{max-width:980px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--mute);border-bottom:2px solid transparent;padding:14px 14px 13px;font-size:.88rem;font-weight:500;transition:color .15s,border-color .15s}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+nav a:focus-visible,.btn:focus-visible,a.mod:focus-visible,.dbtn:focus-visible,.opt:focus-visible,.pick:focus-visible,.fc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{width:100%;max-width:980px;margin:0 auto;padding:20px 14px 48px;flex:1 0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px;box-shadow:var(--sh)}
+.card h2{font-size:1.1rem;font-weight:650;margin:0 0 6px;letter-spacing:-.005em}.card h3{font-size:1rem;margin:10px 0 6px}
 .mute{color:var(--mute)}.sm{font-size:.85rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-a.mod{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+a.mod{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--sh);transition:border-color .15s,box-shadow .15s,transform .15s}a.mod:hover{border-color:var(--acc);box-shadow:var(--sh2);transform:translateY(-1px)}
 a.mod b{display:block}a.mod span{color:var(--mute);font-size:.85rem}a.mod.done{border-color:var(--ok);background:var(--okbg)}
 .tag{display:inline-block;font-size:.7rem;padding:1px 7px;border-radius:999px;background:var(--accbg);color:var(--acc);margin-right:4px}
-.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
-.btn{border:0;background:var(--acc);color:#fff;padding:9px 14px;border-radius:8px;font:inherit;font-size:.92rem;cursor:pointer;margin:4px 4px 4px 0}
-.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.bad{background:var(--bad)}.btn.ok{background:var(--ok)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .3s;border-radius:6px}
+.btn{border:1px solid transparent;background:var(--acc);color:#fff;padding:9px 16px;border-radius:8px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;margin:4px 4px 4px 0;transition:background .15s,box-shadow .15s}.btn:hover{background:var(--acc2);box-shadow:var(--sh2)}@media(prefers-color-scheme:dark){.btn{color:#0b1220}}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.alt:hover{background:var(--accbg);border-color:var(--acc)}.btn.bad{background:var(--bad);color:#fff}.btn.ok{background:var(--ok);color:#fff}
 .btn:disabled{opacity:.45}
-.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;transition:border-color .15s,background .15s;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
 .opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.note{border-left:4px solid var(--acc);background:var(--accbg);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.92rem}
-.note.warn{border-color:var(--warn);background:var(--warnbg)}.note.good{border-color:var(--ok);background:var(--okbg)}.note.bad{border-color:var(--bad);background:var(--badbg)}
+.note{border:1px solid var(--line);border-left:3px solid var(--acc);background:var(--accbg);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:.9rem}
+.note.warn{border-left-color:var(--warn);background:var(--warnbg)}.note.good{border-left-color:var(--ok);background:var(--okbg)}.note.bad{border-left-color:var(--bad);background:var(--badbg)}
 .res{padding:10px 12px;border-radius:8px;margin:8px 0}.res.ok{background:var(--okbg)}.res.no{background:var(--badbg)}
 .qhead{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem}
 h3.q{margin:8px 0}.fig{display:flex;justify-content:center;margin:6px 0}.fig svg{width:120px;height:90px;color:var(--ink)}
@@ -48,9 +57,9 @@ ol.seqdone{padding-left:22px;margin:6px 0}ol.seqdone li{color:var(--ok);margin:3
 .tap{cursor:pointer}
 .sub{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
 .sub button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
-.sub button.on{background:var(--ink);color:var(--bg)}
+.sub button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 label.f{display:block;font-size:.8rem;color:var(--mute);margin:6px 0}
-label.f input,label.f select{display:block;width:100%;margin-top:3px;font:inherit;font-size:1rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+label.f input,label.f select{display:block;width:100%;margin-top:3px;font:inherit;font-size:1rem;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chip{font-size:.82rem;padding:3px 9px;border-radius:999px;background:var(--line)}
@@ -62,7 +71,7 @@ label.f input,label.f select{display:block;width:100%;margin-top:3px;font:inheri
 .seg button{border:0;background:var(--card);color:var(--ink);padding:8px 12px;font:inherit;font-size:.88rem;cursor:pointer}
 .seg button.on{background:var(--acc);color:#fff}
 .readout{font:600 1.05rem ui-monospace,Menlo,monospace;background:#0b1220;color:#7dffb0;padding:8px 12px;border-radius:8px;margin:6px 0;min-height:2.2em}
-table.t{border-collapse:collapse;width:100%;font-size:.88rem}table.t td,table.t th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}table.t th{background:var(--accbg)}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem}table.t td,table.t th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}table.t th{background:var(--accbg);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 .tw{overflow-x:auto}
 ul.rows{list-style:none;padding:0;margin:6px 0}ul.rows li{padding:5px 8px;border-radius:6px;margin:3px 0;font-size:.9rem}
 ul.rows li.ok{background:var(--okbg)}ul.rows li.crit{background:var(--badbg)}ul.rows li.warn{background:var(--warnbg)}
@@ -75,7 +84,16 @@ details summary{cursor:pointer;color:var(--acc);margin:6px 0}
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1}#toast.bad{background:#991b1b}#toast.good{background:#166534}
 .info{min-height:40px}
 .kbd{font:600 .8rem ui-monospace,monospace;background:var(--line);padding:1px 5px;border-radius:4px}
-footer{max-width:860px;margin:0 auto;padding:0 14px 30px;color:var(--mute);font-size:.8rem}
+footer.site{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);color:var(--ink);font-size:inherit;padding:0;max-width:none}
+footer.site .in{max-width:980px;margin:0 auto;padding:22px 18px 26px;display:grid;gap:14px}
+.fl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.fl b{font-size:.92rem;font-weight:650}.fl span.role{display:block;color:var(--mute);font-size:.82rem}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;font-size:.82rem;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;transition:border-color .15s,color .15s,background .15s}
+.links a:hover{border-color:var(--acc);color:var(--acc);background:var(--accbg)}.links a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.disc{margin:0;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:.76rem;line-height:1.55}
+@media(max-width:560px){header{padding:18px 14px 16px}header h1{font-size:1.15rem}.logo{display:none}main{padding:14px 10px 36px}.card{padding:14px}}
+@media print{nav,footer.site{display:none}.top{background:none;color:#000}header h1{color:#000}}
 a.btn{display:inline-block;text-decoration:none}
 .daygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .dbtn{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:.85rem;min-height:44px}
@@ -85,13 +103,19 @@ ul.ck input{margin-top:3px;width:20px;height:20px;flex:0 0 auto}ul.ck label{curs
 .fc{min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.1rem;cursor:pointer;user-select:none;padding:20px}
 .out{margin-top:6px}
 </style>
-<header>
+<div class="top"><header>
+<div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+<div><p class="eyebrow">TESDA · Personal Study Tool</p>
 <h1>EIM NC II Competency Simulator</h1>
-<p>TESDA Electrical Installation and Maintenance NC II: Day 1–26 notes and practice for the basic, common and core competencies</p>
-</header>
+<p class="hs">Electrical Installation and Maintenance NC II: Day 1–26 notes and practice for the basic, common and core competencies</p></div>
+</header></div>
 <nav><div class="in" id="nav"></div></nav>
 <main id="main"></main>
-<footer>Practice tool made for self-study. It is not official TESDA material. Code values tagged “PEC 2017 scan” were matched to a scan of PEC 2017 Part 1; the rest come from study notes. Confirm them in your own PEC copy and with your trainer.</footer>
+<footer class="site"><div class="in">
+<div class="fl"><div><b>John Kenneth S. Paco</b><span class="role">BS Electrical Engineering · St. Peter's College, Iligan City</span></div>
+<div class="links"><a href="https://johnkennethpax.github.io/" target="_blank" rel="noopener noreferrer">Portfolio</a><a href="https://github.com/johnkennethpax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/johnkennethpaco" target="_blank" rel="noopener noreferrer">LinkedIn</a></div></div>
+<p class="disc">Created for personal study. This is an independent project and is not affiliated with, endorsed by, or official material of TESDA. Code values tagged “PEC 2017 scan” were matched to a scan of PEC 2017 Part 1; the rest come from study notes. Confirm them in your own PEC copy and with your trainer.</p>
+</div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="js/engines.js"></script>
 <script src="js/data.js"></script>
