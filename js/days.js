@@ -324,7 +324,7 @@ function daysPage(main) {
 function dayPage(main, n) {
   const d = DAYS[n - 1]; if (!d) return daysPage(main);
   const td = todayDay(), ck = (j) => "day.ck." + n + "-" + j;
-  main.innerHTML = `<p style="margin:0 0 8px"><a href="#days">← All days</a></p>
+  main.innerHTML = `<p class="crumb"><a href="#days">← All days</a></p>
     <div class="card"><p class="sm mute" style="margin:0">Day ${n} of ${DAYS.length} · ${DATES[n - 1]}${td && td.n === n ? ` · <b>${td.label.toLowerCase()}</b>` : ""}${dayDone(n) ? " · done ✓" : ""}</p>
       <h2>${esc(d.t)}</h2><p class="mute" style="margin:0">${esc(d.s)}</p>
       <h3>Key points</h3><ul>${d.k.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${d.p.map(pecCard).join("")}</div>

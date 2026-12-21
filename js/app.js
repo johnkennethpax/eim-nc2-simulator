@@ -153,7 +153,7 @@ function group(main, g) {
   chartCard($(".chart", main), g);
 }
 function module(main, m) {
-  main.innerHTML = `<p style="margin:0 0 8px"><a href="#${m.g}">← ${GROUPS[m.g].t}</a></p><div class="card gr-${m.g} gcard"><span class="achip"><i></i>Achievement Chart · ${GROUPS[m.g].t.split(" ")[0]}</span><h2>${esc(m.t)}${Store.get("done." + m.id) ? " ✓" : ""}</h2>
+  main.innerHTML = `<p class="crumb"><a href="#${m.g}">← ${GROUPS[m.g].t}</a></p><div class="card gr-${m.g} gcard"><span class="achip"><i></i>Achievement Chart · ${GROUPS[m.g].t.split(" ")[0]}</span><h2>${esc(m.t)}${Store.get("done." + m.id) ? " ✓" : ""}</h2>
     <p class="sm"><span class="tag">Competency</span>${esc(m.el)}</p><div class="mbody"></div></div>`;
   m.run($(".mbody", main));
 }
