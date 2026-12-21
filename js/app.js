@@ -111,8 +111,14 @@ function runMock(el) {
 
 /* ---------- Pages ---------- */
 function nav(cur) {
-  const items = [["home", "Home"], ["days", "Days 1–26"], ["basic", "Basic"], ["common", "Common"], ["core", "Core"], ["mock", "Mock"], ["calc", "Calculators"], ["quiz", "Quiz"], ["cards", "Flashcards"], ["pec", "PEC"], ["about", "About"]];
-  $("#nav").innerHTML = items.map(([k, t]) => `<a href="#${k}" class="${k === cur ? "on" : ""}">${t}</a>`).join("");
+  const link = ([k, t]) => `<a href="#${k}" class="${k === cur ? "on" : ""} ${GROUPS[k] ? "gr-" + k : ""}">${t}</a>`;
+  const before = [["home", "Home"], ["days", "Days 1–26"]];
+  const chart = [["basic", "Basic"], ["common", "Common"], ["core", "Core"]];
+  const after = [["mock", "Mock"], ["calc", "Calculators"], ["quiz", "Quiz"], ["cards", "Flashcards"], ["pec", "PEC"], ["about", "About"]];
+  $("#nav").innerHTML = before.map(link).join("") +
+    `<span class="ngrp" role="group" aria-label="Achievement Chart"><span class="glab">Achievement Chart</span>${chart.map(link).join("")}</span>` +
+    after.map(link).join("");
+  const on = $("#nav a.on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
 function groupProgress(g) { const m = MODS.filter(x => x.g === g); return [m.filter(x => Store.get("done." + x.id)).length, m.length]; }
 
@@ -127,8 +133,9 @@ function home(main) {
     <li>It can be done in a simulated workplace like your booth, individually or in a team, under limited supervision.</li>
     <li>The self-assessment guide marks critical items such as confirming instructions, interpreting plans, using PPE, installing conduit and fittings to standard, terminating and splicing to standard, reporting defective materials, and commissioning.</li>
     <li>Your trainer's achievement chart gets a <b>C</b> per element once you show it.</li></ul></div>
-    <div class="grid"><a class="mod ${dn === DAYS.length ? "done" : ""}" href="#days"><b>Days 1–26</b><span>Daily notes, quick checks and practice · ${dn}/${DAYS.length} days done</span><div class="bar"><i style="width:${(dn / DAYS.length) * 100}%"></i></div></a>${Object.entries(GROUPS).map(([k, g]) => { const [a, b] = groupProgress(k); return `<a class="mod ${a === b ? "done" : ""}" href="#${k}"><b>${g.t}</b><span>${g.h} · ${a}/${b} modules done</span><div class="bar"><i style="width:${(a / b) * 100}%"></i></div></a>`; }).join("")}
+    <div class="grid"><a class="mod ${dn === DAYS.length ? "done" : ""}" href="#days"><b>Days 1–26</b><span>Daily notes, quick checks and practice · ${dn}/${DAYS.length} days done</span><div class="bar"><i style="width:${(dn / DAYS.length) * 100}%"></i></div></a>
     <a class="mod ${Store.get("done.mock") ? "done" : ""}" href="#mock"><b>Mock assessment</b><span>${Store.get("mock.best") ? "Best: " + (Store.get("mock.best").ok ? "Competent" : "Not yet") + " · " + Store.get("mock.best").time : "Not taken yet"}</span></a></div>
+    <div class="acsec"><div class="achd"><span class="aclab">Achievement Chart</span><span class="mute sm">Basic, Common and Core, as on your trainer's chart</span></div><div class="grid">${Object.entries(GROUPS).map(([k, g]) => { const [a, b] = groupProgress(k); return `<a class="mod gr gr-${k} ${a === b ? "done" : ""}" href="#${k}"><b>${g.t}</b><span>${g.h} · ${a}/${b} modules done</span><div class="bar"><i style="width:${(a / b) * 100}%"></i></div></a>`; }).join("")}</div></div>
     <h2 style="font-size:1.05rem;margin:16px 0 8px">Study tools</h2>
     <div class="grid"><a class="mod" href="#calc"><b>Calculators</b><span>Breaker for a load, load computation, voltage drop, offsets, Ohm's law and more</span></a>
     <a class="mod" href="#quiz"><b>Review quiz</b><span>${QUIZ.length} questions from all days${Store.get("quiz.best", null) !== null ? " · best " + Store.get("quiz.best") + "/" + QUIZ.length : ""}</span></a>
@@ -140,13 +147,13 @@ function home(main) {
 }
 function group(main, g) {
   const G = GROUPS[g];
-  main.innerHTML = `<div class="card"><h2>${G.t} <span class="tag">${G.h}</span></h2><p class="mute">${G.d}</p></div>
+  main.innerHTML = `<div class="card gr-${g} gcard"><span class="achip"><i></i>Achievement Chart</span><h2>${G.t} <span class="tag">${G.h}</span></h2><p class="mute">${G.d}</p></div>
     <div class="grid">${MODS.filter(m => m.g === g).map(m => `<a class="mod ${Store.get("done." + m.id) ? "done" : ""}" href="#${m.id}"><b>${esc(m.t)}</b><span>${esc(m.d)}</span></a>`).join("")}</div>
     <div class="card chart" style="margin-top:12px"></div>`;
   chartCard($(".chart", main), g);
 }
 function module(main, m) {
-  main.innerHTML = `<p style="margin:0 0 8px"><a href="#${m.g}">← ${GROUPS[m.g].t}</a></p><div class="card"><h2>${esc(m.t)}${Store.get("done." + m.id) ? " ✓" : ""}</h2>
+  main.innerHTML = `<p style="margin:0 0 8px"><a href="#${m.g}">← ${GROUPS[m.g].t}</a></p><div class="card gr-${m.g} gcard"><span class="achip"><i></i>Achievement Chart · ${GROUPS[m.g].t.split(" ")[0]}</span><h2>${esc(m.t)}${Store.get("done." + m.id) ? " ✓" : ""}</h2>
     <p class="sm"><span class="tag">Competency</span>${esc(m.el)}</p><div class="mbody"></div></div>`;
   m.run($(".mbody", main));
 }
