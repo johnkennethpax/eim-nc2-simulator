@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = (ROOT / "index.html").as_uri()
-ROUTES = ["home", "basic", "common", "core", "mock", "hazards", "loto", "ppe", "ohs", "people", "tools",
+ROUTES = ["about", "home", "basic", "common", "core", "mock", "hazards", "loto", "ppe", "ohs", "people", "tools",
           "measure", "drawings", "quality", "terminate", "booth", "rough", "wiring", "panel", "oral",
           "days", "calc", "quiz", "cards", "pec"] + [f"day{i}" for i in range(1, 27)]
 

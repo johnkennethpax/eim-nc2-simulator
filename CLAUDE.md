@@ -22,7 +22,7 @@ js/labs.js      runBender (PVC offset), runBends (360° counter), runStraps, run
 js/days.js      Day 1–26 notes (DATES, DAYS: key points, code cards, practice links `go`, quick-check `q`, checklist),
                 CHART (achievement chart, shown on group pages), calculators (CALCS, sub-tab key "calc"), QUIZ, CARDS, REF;
                 pages daysPage, dayPage, calcPage, quizPage, cardsPage, pecPage, chartCard
-js/app.js       hash router (#home #days #day1..#day26 #basic #common #core #mock #calc #quiz #cards #pec and one id per module),
+js/app.js       hash router (#home #about #days #day1..#day26 #basic #common #core #mock #calc #quiz #cards #pec and one id per module),
                 MODS registry, home/group/module pages, runMock (timed mock assessment, critical items)
 tests/          Playwright smoke tests
 ```
@@ -41,7 +41,7 @@ tests/          Playwright smoke tests
 pip install playwright && python -m playwright install chromium
 python tests/test_site.py
 ```
-Expected: all five task answers PASS, each planted fault is flagged, every route loads (51), the Day 19 quick check is stored, the Core chart has 14 elements, the breaker calculator gives 25 A / 5.5 mm² for 4 kW continuous and up to 15 A / 2.0 mm² for a 1/2 hp motor, the mock assessment ends "Competent", no page errors.
+Expected: all five task answers PASS, each planted fault is flagged, every route loads (52), the Day 19 quick check is stored, the Core chart has 14 elements, the breaker calculator gives 25 A / 5.5 mm² for 4 kW continuous and up to 15 A / 2.0 mm² for a 1/2 hp motor, the mock assessment ends "Competent", no page errors.
 If the Playwright browser download is blocked, set `CHROME=/path/to/chrome`.
 
 ## Deploy to GitHub Pages (first time)

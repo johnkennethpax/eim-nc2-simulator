@@ -111,7 +111,7 @@ function runMock(el) {
 
 /* ---------- Pages ---------- */
 function nav(cur) {
-  const items = [["home", "Home"], ["days", "Days 1–26"], ["basic", "Basic"], ["common", "Common"], ["core", "Core"], ["mock", "Mock"], ["calc", "Calculators"], ["quiz", "Quiz"], ["cards", "Flashcards"], ["pec", "PEC"]];
+  const items = [["home", "Home"], ["days", "Days 1–26"], ["basic", "Basic"], ["common", "Common"], ["core", "Core"], ["mock", "Mock"], ["calc", "Calculators"], ["quiz", "Quiz"], ["cards", "Flashcards"], ["pec", "PEC"], ["about", "About"]];
   $("#nav").innerHTML = items.map(([k, t]) => `<a href="#${k}" class="${k === cur ? "on" : ""}">${t}</a>`).join("");
 }
 function groupProgress(g) { const m = MODS.filter(x => x.g === g); return [m.filter(x => Store.get("done." + x.id)).length, m.length]; }
@@ -150,10 +150,25 @@ function module(main, m) {
     <p class="sm"><span class="tag">Competency</span>${esc(m.el)}</p><div class="mbody"></div></div>`;
   m.run($(".mbody", main));
 }
+function aboutPage(main) {
+  main.innerHTML = `<div class="card"><h2>About this simulator</h2>
+    <p>A practice site for the TESDA Electrical Installation and Maintenance NC II training and assessment. It puts the Day 1–26 notes, drills, a virtual wiring board, calculators and a timed mock assessment in one place, so you can study on a phone between sessions.</p>
+    <div class="note warn"><b>Personal study tool.</b> This is an independent project made for self-study. It is not official TESDA material and is not affiliated with or endorsed by TESDA.</div></div>
+  <div class="card"><h2>What is inside</h2><ul>
+    <li><b>Days 1–26:</b> notes, code cards, quick checks and checklists for each training day.</li>
+    <li><b>Basic, Common and Core:</b> drills and labs for each competency, with the achievement chart self-check.</li>
+    <li><b>Mock assessment:</b> a timed run with critical items, ending in Competent or Not Yet Competent.</li>
+    <li><b>Calculators, quiz, flashcards and PEC reference</b> for quick review.</li></ul></div>
+  <div class="card"><h2>About the values</h2>
+    <p>Values tagged <span class="tag">PEC 2017 scan</span> were matched to a scan of PEC 2017 Part 1, with the section number. Everything else comes from study notes and is marked to verify. Always confirm values in your own PEC copy and follow your trainer's instructions, since your trainer's conventions come first.</p>
+    <p class="mute sm">Progress is saved only in this browser on this device.</p></div>
+  <div class="card"><h2>Made by</h2><p><b>John Kenneth S. Paco</b></p>
+    <p><a class="btn alt" href="https://johnkennethpax.github.io/" target="_blank" rel="noopener noreferrer">Portfolio</a><a class="btn alt" href="https://github.com/johnkennethpax" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn alt" href="https://www.linkedin.com/in/johnkennethpaco" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div>`;
+}
 function route() {
   const h = (location.hash || "#home").slice(1), main = $("#main");
   const m = MODS.find(x => x.id === h), dm = /^day(\d+)$/.exec(h);
-  const PAGES = { days: daysPage, calc: calcPage, quiz: quizPage, cards: cardsPage, pec: pecPage };
+  const PAGES = { days: daysPage, calc: calcPage, quiz: quizPage, cards: cardsPage, pec: pecPage, about: aboutPage };
   nav(m ? m.g : dm ? "days" : h);
   if (m) module(main, m);
   else if (dm) dayPage(main, +dm[1]);

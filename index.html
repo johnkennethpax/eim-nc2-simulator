@@ -85,13 +85,9 @@ details summary{cursor:pointer;color:var(--acc);margin:6px 0}
 .info{min-height:40px}
 .kbd{font:600 .8rem ui-monospace,monospace;background:var(--line);padding:1px 5px;border-radius:4px}
 footer.site{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);color:var(--ink);font-size:inherit;padding:0;max-width:none}
-footer.site .in{max-width:980px;margin:0 auto;padding:22px 18px 26px;display:grid;gap:14px}
-.fl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
-.fl b{font-size:.92rem;font-weight:650}.fl span.role{display:block;color:var(--mute);font-size:.82rem}
-.links{display:flex;flex-wrap:wrap;gap:8px}
-.links a{display:inline-flex;font-size:.82rem;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;transition:border-color .15s,color .15s,background .15s}
-.links a:hover{border-color:var(--acc);color:var(--acc);background:var(--accbg)}.links a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.disc{margin:0;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:.76rem;line-height:1.55}
+footer.site .in{max-width:980px;margin:0 auto;padding:16px 18px 20px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:.8rem;color:var(--mute)}
+footer.site .dot{display:none}footer.site .in{flex-direction:column;align-items:center;gap:2px}@media(min-width:700px){footer.site .dot{display:inline}footer.site .in{flex-direction:row;gap:4px 10px}}
+footer.site a{color:var(--acc);text-decoration:none;font-weight:500}footer.site a:hover{text-decoration:underline}
 @media(max-width:560px){header{padding:18px 14px 16px}header h1{font-size:1.15rem}.logo{display:none}main{padding:14px 10px 36px}.card{padding:14px}}
 @media print{nav,footer.site{display:none}.top{background:none;color:#000}header h1{color:#000}}
 a.btn{display:inline-block;text-decoration:none}
@@ -111,11 +107,7 @@ ul.ck input{margin-top:3px;width:20px;height:20px;flex:0 0 auto}ul.ck label{curs
 </header></div>
 <nav><div class="in" id="nav"></div></nav>
 <main id="main"></main>
-<footer class="site"><div class="in">
-<div class="fl"><div><b>John Kenneth S. Paco</b></div>
-<div class="links"><a href="https://johnkennethpax.github.io/" target="_blank" rel="noopener noreferrer">Portfolio</a><a href="https://github.com/johnkennethpax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/johnkennethpaco" target="_blank" rel="noopener noreferrer">LinkedIn</a></div></div>
-<p class="disc">Created for personal study. This is an independent project and is not affiliated with, endorsed by, or official material of TESDA. Code values tagged “PEC 2017 scan” were matched to a scan of PEC 2017 Part 1; the rest come from study notes. Confirm them in your own PEC copy and with your trainer.</p>
-</div></footer>
+<footer class="site"><div class="in"><span>© 2026 John Kenneth S. Paco</span><span class="dot" aria-hidden="true">·</span><span>Personal study tool, not official TESDA material</span><span class="dot" aria-hidden="true">·</span><a href="#about">About</a></div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="js/engines.js"></script>
 <script src="js/data.js"></script>
