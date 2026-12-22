@@ -160,6 +160,7 @@ const WL = (function () {
       }
     });
     S.wires.forEach(w => {
+      if (w.fixed || !w.c) return;
       const r = W.f(w.a);
       if (w.c === "green" && r !== rG) f.push(["crit", `Green insulation used on a non-grounding conductor (${nice(w.a)} → ${nice(w.b)}). Green is only for equipment grounding.`]);
       else if (r === rG && w.c !== "green") f.push(["warn", `Grounding conductor ${nice(w.a)} → ${nice(w.b)} should be green.`]);
@@ -169,6 +170,7 @@ const WL = (function () {
   }
 
   function nice(t) {
+    if (t.includes("~")) return "a pulled wire";
     if (t === "N") return "neutral bar"; if (t === "G") return "ground bar"; if (/^CB\d$/.test(t)) return t;
     const [id, k] = t.split(".");
     return id + " " + ({ c: "center", s: "shell", J: "splice" }[k] || k);
@@ -447,5 +449,5 @@ const WL = (function () {
     return S;
   }
 
-  return { mount, TASKS, check, analyze, inspect };
+  return { mount, TASKS, check, analyze, inspect, nice, OUT };
 })();

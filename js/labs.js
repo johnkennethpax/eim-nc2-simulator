@@ -132,9 +132,7 @@ function runGround(el) {
   draw();
 }
 
-/* ---------- Interactive PVC run: illustrated 2.5D wall, picture tool tray, guided steps ---------- */
-function runPvc(el, opt = {}) {
-  const I = {
+const TOOL_ICONS = {
     mark: '<rect x="5" y="18" width="38" height="11" rx="2" fill="#fde68a"/><circle cx="24" cy="23.5" r="3.4" fill="#16a34a" stroke="none"/><path d="M9 38 32 34l4 4-23 5z" fill="#f59e0b"/>',
     box: '<rect x="9" y="8" width="30" height="32" rx="3" fill="#cbd5e1"/><circle cx="14" cy="13" r="1.8" fill="currentColor"/><circle cx="34" cy="13" r="1.8" fill="currentColor"/><circle cx="14" cy="35" r="1.8" fill="currentColor"/><circle cx="34" cy="35" r="1.8" fill="currentColor"/><circle cx="24" cy="24" r="6"/>',
     saw: '<rect x="4" y="10" width="10" height="10" rx="2" fill="#f59e0b"/><path d="M12 15h28v19M6 34h36"/><path d="M8 38l2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4" stroke-width="1.6"/>',
@@ -148,8 +146,18 @@ function runPvc(el, opt = {}) {
     ham: '<rect x="7" y="7" width="26" height="11" rx="2" fill="#94a3b8"/><path d="M20 18v24" stroke-width="5" stroke="#b45309"/>',
     wr: '<path d="M12 41 30 15" stroke-width="6"/><path d="M27 7a9 9 0 0 1 14 9l-7-2-4 4-2-7z" fill="#94a3b8"/>',
     strip: '<path d="M17 5l8 19-8 19M33 5l-8 19 8 19"/><path d="M10 38l7 7M38 38l-7 7" stroke-width="4" stroke="#ef4444"/>',
-    torch: '<rect x="8" y="26" width="13" height="16" rx="3" fill="#94a3b8"/><path d="M21 30h11v7H21z" fill="#64748b"/><path d="M33 34c5-3 5-9 0-14 7 2 10 9 6 14z" fill="#f97316" stroke="#ef4444"/>'
+    torch: '<rect x="8" y="26" width="13" height="16" rx="3" fill="#94a3b8"/><path d="M21 30h11v7H21z" fill="#64748b"/><path d="M33 34c5-3 5-9 0-14 7 2 10 9 6 14z" fill="#f97316" stroke="#ef4444"/>',
+    oct: '<polygon points="17,6 31,6 42,17 42,31 31,42 17,42 6,31 6,17" fill="#f1ece0"/><circle cx="24" cy="24" r="6" fill="#cbd5e1"/><circle cx="12" cy="12" r="1.8" fill="#475569" stroke="none"/><circle cx="36" cy="36" r="1.8" fill="#475569" stroke="none"/>',
+    util: '<rect x="14" y="6" width="20" height="36" rx="3" fill="#f1ece0"/><rect x="18" y="12" width="12" height="24" rx="2" fill="#fff"/><rect x="20" y="22" width="8" height="10" rx="1" fill="#94a3b8"/>',
+    util2: '<rect x="6" y="8" width="36" height="32" rx="3" fill="#f1ece0"/><rect x="10" y="12" width="12" height="24" rx="2" fill="#fff"/><rect x="26" y="12" width="12" height="24" rx="2" fill="#fff"/><rect x="12" y="22" width="8" height="10" rx="1" fill="#94a3b8"/><rect x="28" y="22" width="8" height="10" rx="1" fill="#94a3b8"/>',
+    panel: '<rect x="8" y="4" width="32" height="40" rx="3" fill="#cbd5e1"/><rect x="18" y="9" width="12" height="7" rx="1" fill="#16a34a" stroke="none"/><rect x="15" y="21" width="18" height="6" rx="1" fill="#94a3b8"/><rect x="15" y="31" width="18" height="6" rx="1" fill="#94a3b8"/>',
+    pipe: '<path d="M4 34C12 34 14 14 24 14S36 34 44 34" stroke="#b45309" stroke-width="9" fill="none"/><path d="M4 34C12 34 14 14 24 14S36 34 44 34" stroke="#f08a24" stroke-width="6" fill="none"/>',
+    pull: '<path d="M4 36C14 36 16 16 26 16" stroke="#151515" stroke-width="3.5" fill="none"/><path d="M4 30C14 30 16 10 26 10" stroke="#dc2626" stroke-width="3.5" fill="none"/><rect x="26" y="8" width="18" height="10" rx="2" fill="#94a3b8"/><circle cx="35" cy="13" r="2" fill="#475569" stroke="none"/><path d="M6 42h36" stroke-width="3"/>'
   };
+/* ---------- Interactive PVC run: illustrated 2.5D wall, picture tool tray, guided steps ---------- */
+function runPvc(el, opt = {}) {
+  const I = TOOL_ICONS;
+
   const icon = id => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[id]}</svg>`;
   const NAMES = { mark: "Plan & level marker", box: "Boxes & screws", saw: "Tape & hacksaw", ream: "Reaming tool", heat: "Heat gun & bending spring", fit: "Conduit & coupling", cem: "PVC cement & brush", con: "Connectors", str: "Straps & screws", lvl: "Level & pull wire", ham: "Claw hammer", wr: "Pipe wrench", strip: "Wire stripper", torch: "Blow torch" };
   const ZN = { wall: "the wall", run: "the pipe", box: "the boxes", end: "the cut ends", joint: "the joint" };

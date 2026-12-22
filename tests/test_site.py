@@ -137,6 +137,44 @@ async def main():
         print("mock:", result)
         if "COMPETENT" not in result or "NOT YET" in result: fails.append("mock")
 
+
+        # ---- Job orders (plywood board) ----
+        jv = await pg.evaluate("() => Object.fromEntries(Object.keys(JO.JOBS).map(k => [k, JO.verify(k).ok]))")
+        for k, ok in jv.items():
+            print(f"job {k} answer: {'PASS' if ok else 'FAIL'}")
+            if not ok: fails.append(f"job {k} answer")
+        if (await pg.evaluate("JO.verify('j5', true).ok")): fails.append("j5 preset should fail")
+        CLICK = "(s) => document.querySelector(s).dispatchEvent(new MouseEvent('click', {bubbles: true}))"
+        await pg.goto(URL + "#rough"); await pg.wait_for_timeout(500)
+        await pg.click("text=Board job order")
+        j1 = await pg.evaluate("JO.JOBS.j1"); nodes = list(j1["nodes"]); seqs = [("mark", None)] + [(j1["nodes"][n]["k"], n) for n in nodes]
+        for r in j1["runs"]: seqs += [("pipe", r["id"]), ("str", r["id"]), ("pull", r["id"])]
+        for tool, tg in seqs:
+            await pg.click(f'.tool[data-t="{tool}"]')
+            await pg.evaluate(CLICK, ".jb" if tg is None else (f".jb [data-node={tg}]" if tg in nodes else f".jb [data-run={tg}]"))
+        mist = await pg.inner_text(".dots span")
+        print("job board rough-in:", mist)
+        if "Mistakes: 0" not in mist or not await pg.query_selector(".stepcard.ok"): fails.append("job rough-in")
+        for jid in ["j1", "j2", "j3", "j4", "j5"]:
+            await pg.goto(URL + "#wiring"); await pg.wait_for_timeout(300)
+            await pg.click("text=Job orders"); await pg.click(f'[data-j={jid}]')
+            sol = await pg.evaluate(f"JO.JOBS.{jid}.sol"); pre = await pg.evaluate(f"JO.JOBS.{jid}.preset || []")
+            if jid == "j5":
+                await pg.click(".bt")
+                if "Not yet" not in await pg.inner_text(".bres"): fails.append("j5 preset should be failing")
+                await pg.evaluate(CLICK, ".jb [data-node=O1]")
+                for _ in range(2):
+                    await pg.evaluate("() => { const w = [...document.querySelectorAll('.cchip')].find(c => /L1|center|shell|\\.s|\\.c/.test(c.textContent) && /L1/.test(c.textContent)); w.querySelector('.rm').click(); }")
+            for a, b in sol:
+                node = await pg.evaluate("(t) => { const j = JO.JOBS['%s']; if (t.includes('~')) { const [r, x] = t.split('~'); const run = j.runs.find(q => q.id === r); return x.endsWith('a') ? run.a : run.b; } if (!t.includes('.')) return 'P'; const id = t.split('.')[0]; return Object.keys(j.devs).find(n => j.devs[n].some(d => d.id === id)); }" % jid, a)
+                if await pg.query_selector(".jc") is None or await pg.evaluate("document.querySelector('.jc').getAttribute('aria-label')") != "Inside " + (await pg.evaluate(f"JO.JOBS.{jid}.nodes['{node}'].label")):
+                    await pg.evaluate(CLICK, f".jb [data-node={node}]")
+                await pg.evaluate(CLICK, f'.jc .hit[data-t="{a}"]'); await pg.evaluate(CLICK, f'.jc .hit[data-t="{b}"]')
+            await pg.click(".bt")
+            txt = await pg.inner_text(".bres")
+            print(f"job {jid} UI wiring:", "PASS" if "PASS" in txt else "FAIL")
+            if "PASS" not in txt: fails.append(f"job {jid} UI wiring")
+
         if errs: fails.append("page errors: " + "; ".join(errs))
         await browser.close()
 

@@ -18,6 +18,9 @@ js/wiring.js    WL: wiring-lab circuit simulator
                 - check(): runs every switch combination per task goal (truth table) + outlet tests + inspect
                 - TASKS t1..t5 with component positions, goals and answer wiring (sol)
                 - mount(el, {task, mock, phase:'free'|'wire'|'energize', state, onCheck, onWired})
+js/jobs.js    JO: plywood-board job orders J1-J5 (orange pipe, octagonal/utility boxes, panel). Phase 1 rough-in (mark, mount boxes, pipe, strap, pull wires);
+                phase 2 wiring (tap a box -> close-up, connect wire ends/terminals, MAIN/CB/switch toggles, function test). Reuses WL.analyze/inspect/check
+                via an adapter: pulled conductors are fixed wires `R1~0a`/`R1~0b`, user connections are plain pairs. JO.mount(el,{only:'rough'|'wire'})
 js/labs.js      runBender (PVC offset), runBends (360° counter), runStraps, runSizing (breaker/wire), runGround (rod + 25 Ω rule),
                 runPvc (illustrated PVC run: picture tool tray + sticky 2.5D wall scene; STEPS lists tool, zone, plain-language text; Guide on/off)
 js/days.js      Day 1–26 notes (DATES, DAYS: key points, code cards, practice links `go`, quick-check `q`, checklist),
@@ -42,7 +45,7 @@ tests/          Playwright smoke tests
 pip install playwright && python -m playwright install chromium
 python tests/test_site.py
 ```
-Expected: all five task answers PASS, each planted fault is flagged, every route loads (52), the Day 19 quick check is stored, the Core chart has 14 elements, the breaker calculator gives 25 A / 5.5 mm² for 4 kW continuous and up to 15 A / 2.0 mm² for a 1/2 hp motor, the mock assessment ends "Competent", no page errors.
+Expected: all five task answers PASS, each planted fault is flagged, every route loads (52), all five job orders pass (engine + UI click-through, J5 fault job fails until fixed), the Day 19 quick check is stored, the Core chart has 14 elements, the breaker calculator gives 25 A / 5.5 mm² for 4 kW continuous and up to 15 A / 2.0 mm² for a 1/2 hp motor, the mock assessment ends "Competent", no page errors.
 If the Playwright browser download is blocked, set `CHROME=/path/to/chrome`.
 
 ## Deploy to GitHub Pages (first time)
