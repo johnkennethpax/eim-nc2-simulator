@@ -68,7 +68,7 @@ const ASM = (function () {
   /* ---------- drawing ---------- */
   const SC = 30, X0 = 10, Y0 = 13;
   const px = x => (x + X0 - 0.5) * SC, py = y => (Y0 - y + 0.5) * SC;
-  function planSvg(key, sel) {
+  function planSvg(key, sel, stt, hl) {
     const s = SETS[key], o = [];
     const W = (19) * SC, H = 26 * SC;
     for (let x = -9; x <= 8; x++) o.push(`<path class="gl" d="M${px(x)} ${py(12.5)}V${py(-12)}"/>`);
@@ -77,8 +77,11 @@ const ASM = (function () {
     for (let y = -11; y <= 12; y += 2) o.push(`<text class="ax" x="${px(-9) - 4}" y="${py(y) + 3}" text-anchor="end">${Math.abs(y)}</text>`);
     s.runs.forEach(r => {
       const d = "M" + r.pts.map(p => `${px(p[0])} ${py(p[1])}`).join("L"), on = sel === r.id;
-      if (r.t === "D") o.push(`<path class="run" data-id="${r.id}" d="${d}" stroke="${RUNCOL.D}" stroke-width="${on ? 16 : 12}" opacity=".75"/>`);
-      else o.push(`<path class="run" data-id="${r.id}" d="${d}" stroke="${RUNCOL[r.t]}" stroke-width="${on ? 6 : 3.5}" ${r.t === "C" ? 'stroke-dasharray="6 4"' : ""}/>`);
+      const gr = stt && !stt.laid[r.id] ? " gh" : "";
+      if (r.t === "D") o.push(`<path class="run${gr}" data-id="${r.id}" d="${d}" stroke="${RUNCOL.D}" stroke-width="${on ? 16 : 12}" opacity=".75"/>`);
+      else o.push(`<path class="run${gr}" data-id="${r.id}" d="${d}" stroke="${RUNCOL[r.t]}" stroke-width="${on ? 6 : 3.5}" ${r.t === "C" ? 'stroke-dasharray="6 4"' : ""}/>`);
+      if (stt && stt.pulled && stt.laid[r.id]) o.push(`<path d="${d}" fill="none" stroke="#111" stroke-width="1.5" pointer-events="none"/>`);
+      if (stt && stt.strapped && stt.laid[r.id]) r.pts.slice(0, -1).forEach((p, i) => { const q = r.pts[i + 1]; o.push(`<circle cx="${px((p[0] + q[0]) / 2)}" cy="${py((p[1] + q[1]) / 2)}" r="3.5" fill="#1e293b" pointer-events="none"/>`); });
       const m = r.pts[Math.floor(r.pts.length / 2)], m0 = r.pts[Math.max(0, Math.floor(r.pts.length / 2) - 1)];
       o.push(`<text class="rl" x="${px((m[0] + m0[0]) / 2) + 6}" y="${py((m[1] + m0[1]) / 2) - 4}">${r.t}</text>`);
     });
@@ -95,8 +98,11 @@ const ASM = (function () {
       else if (it.t === "out") g = `<rect x="${x - 14}" y="${y - 14}" width="28" height="28" fill="#fff" stroke="#dc2626" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#dc2626"/><path d="M${x - 7} ${y}h14" stroke="#dc2626"/><text x="${x}" y="${y - 20}" text-anchor="middle" class="il">${it.id}</text>`;
       else if (it.t === "gt") g = `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="#dc2626"/><text x="${x - 8}" y="${y - 8}" text-anchor="end" class="il sm">Ground terminal</text>`;
       else if (it.t === "rod") g = `<path d="M${x} ${y - 100}V${y}" stroke="#dc2626" stroke-width="3"/><path d="M${x - 6} ${y - 2}l6 -10 6 10z" fill="#dc2626"/><text x="${x + 10}" y="${y - 10}" class="il sm">Ground rod</text>`;
-      o.push(`<g ${c}>${g}<circle class="hz" cx="${x}" cy="${y}" r="26"/></g>`);
+      const ghost = stt && !["gt"].includes(it.t) && !stt.mounted[it.t === "rod" ? "GR" : it.id];
+      o.push(`<g ${c.replace('class="it', 'class="it' + (ghost ? " gh" : ""))}>${g}<circle class="hz" cx="${x}" cy="${y}" r="26"/></g>`);
+      if (hl === it.id || (hl === "GR" && it.t === "gt")) o.push(`<circle class="hlr" cx="${x}" cy="${y}" r="30"/>`);
     });
+    if (hl && s.runs.some(r => r.id === hl)) { const r = s.runs.find(x => x.id === hl); o.push(`<path class="hlp" d="M${r.pts.map(p => `${px(p[0])} ${py(p[1])}`).join("L")}"/>`); }
     o.push(`<path d="M${px(-9.4)} ${py(12)}h34" stroke="#dc2626" stroke-width="3"/><path d="M${px(-9.4) + 20} ${py(12) - 8}l12 8 -12 8z" fill="#dc2626"/><text x="${px(-9.4)}" y="${py(12) - 10}" class="il sm">Service entrance</text>`);
     o.push(`<text x="${px(8) - 2}" y="${py(2.8) - 14}" text-anchor="end" class="il sm">Entry: power and cable${key === "B" ? " for TV" : ""} →</text>`);
     return `<svg class="asm" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(SETS[key].title)} plan">${o.join("")}</svg>`;
@@ -270,8 +276,102 @@ const ASM = (function () {
     $$("[data-w]", b).forEach(x => (x.onclick = () => { const k = x.dataset.w, body = $(".wbody", b); const bank = k === "g" ? Qg : k === "f" ? Qf : k === "c" ? Qc : Qg.concat(Qf, Qc); runMCQ(body, bank, { take: k === "all" ? 20 : undefined }); body.scrollIntoView({ block: "start" }); }));
   }
 
-  function run(el) {
-    subTabs(el, [{ t: "Plan", run: tabPlan }, { t: "3-hour plan", run: tabTime }, { t: "Materials", run: tabBoq }, { t: "Panel and system", run: tabPanel }, { t: "Written exam", run: tabWritten }], "sets");
+
+  /* ---------- practical run: tool room -> rough-in -> wiring and testing ---------- */
+  const E = (id, name, cat, need, ic) => ({ id, name, cat, need, ic });
+  const TL = [
+    E("helmet", "Safety helmet", "PPE", "both", "⛑️"), E("shoes", "Safety shoes", "PPE", "both", "🥾"), E("gloves", "Work gloves", "PPE", "both", "🧤"), E("goggles", "Safety goggles", "PPE", "both", "🥽"), E("slip", "Slippers", "PPE", false, "🩴"),
+    E("tape", "Tape measure", "Tools", "both", "📏"), E("mark", "Marker, pencil and plan", "Tools", "both", "mark"), E("lvl", "Level", "Tools", "both", "lvl"), E("saw", "Hacksaw", "Tools", "both", "saw"), E("ream", "Reaming tool", "Tools", "both", "ream"),
+    E("heat", "Heat gun and bending spring", "Tools", "both", "heat"), E("cem", "PVC cement and brush", "Tools", "both", "cem"), E("bend", "Conduit bender (IMC/RSC)", "Tools", "both", "🔧"), E("drill", "Hand drill and bits", "Tools", "both", "🔩"),
+    E("sd", "Screwdriver set", "Tools", "both", "🪛"), E("strip", "Pliers and wire stripper", "Tools", "both", "strip"), E("fish", "Fish tape / pull wire", "Tools", "both", "pull"), E("dmm", "Multimeter", "Tools", "both", "⚡"), E("megger", "Insulation resistance tester", "Tools", "both", "🧪"),
+    E("ham", "Claw hammer", "Tools", "ok", "ham"), E("torch", "Blow torch", "Tools", false, "torch"), E("wr", "Pipe wrench", "Tools", false, "wr"), E("chain", "Chainsaw", "Tools", false, "🪚"), E("weld", "Welding machine", "Tools", false, "🔥"),
+    E("oct", "Octagonal boxes", "Materials", "both", "oct"), E("util", "1-gang utility boxes", "Materials", "both", "util"), E("sq", "4×4 square box", "Materials", "A", "▫️"), E("panel", "Panel board with breakers", "Materials", "both", "panel"), E("kwh", "kWh meter", "Materials", "both", "⏱️"),
+    E("imc", "20 mm IMC/RSC and fittings", "Materials", "both", "🔩"), E("pvc", "20 mm PVC and fittings", "Materials", "both", "pipe"), E("flex", "20 mm flexible conduit", "Materials", "both", "➰"), E("trunk", "PVC trunking 50×50 mm", "Materials", "both", "▭"),
+    E("str", "Straps and screws", "Materials", "both", "str"), E("wire", "Wires: black, white, green, red", "Materials", "both", "pull"), E("wcon", "Wire connectors and tape", "Materials", "both", "🧷"), E("lamp", "LED lamps 10 W", "Materials", "both", "💡"), E("sw3", "3-way switches", "Materials", "both", "🎚️"), E("sw1", "1-way switch", "Materials", "both", "🎚️"),
+    E("out", "Duplex outlet and SPO", "Materials", "both", "🔌"), E("grod", "Ground rod, clamp and conductor", "Materials", "both", "⏚"),
+    E("facp", "FACP (fire alarm control panel)", "Materials", "A", "🚨"), E("sdet", "Smoke detectors", "Materials", "A", "🔴"), E("mps", "Manual pull station", "Materials", "A", "🟥"), E("horn", "Horn / strobe", "Materials", "A", "📢"), E("fcab", "FDAS cable and EOL resistors", "Materials", "A", "〰️"),
+    E("cab", "CCTV data cabinet with recorder", "Materials", "B", "🗄️"), E("cam", "CCTV cameras", "Materials", "B", "📷"), E("cpsu", "Camera power supply", "Materials", "B", "🔋"), E("ccab", "Camera cable and BNC connectors", "Materials", "B", "〰️"), E("mon", "TV monitor and table", "Materials", "B", "📺"),
+    E("cop", "Copper plumbing pipe", "Materials", false, "🚰"), E("gen", "Portable generator", "Materials", false, "⛽"), E("reel", "Extension cord reel", "Materials", false, "🔌")
+  ];
+  const needs = key => TL.filter(t => t.need === "both" || t.need === key);
+  const ITOOL = { lamp: "oct", sd: "oct", cam: "oct", sw1: "util", sw3: "util", mps: "util", out: "util", horn: "sq", pp: "panel", kwh: "kwh", facp: "facp", cab: "cab", rod: "grod" };
+  const RTOOL = { A: "imc", B: "pvc", C: "flex", D: "trunk" };
+  const tname = id => (TL.find(t => t.id === id) || {}).name || id;
+  const tic = t => (TOOL_ICONS[t.ic] ? `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TOOL_ICONS[t.ic]}</svg>` : `<span class="emo" aria-hidden="true">${t.ic}</span>`);
+  function stepsFor(key) {
+    const s = SETS[key], st = [{ k: "board", tool: "mark", tg: "board", t: "Mark the layout on the board", why: "Everything is placed from the marked grid." }];
+    s.items.filter(i => ITOOL[i.t]).forEach(i => st.push({ k: "i:" + i.id, tool: ITOOL[i.t], tg: i.t === "rod" ? "GR" : i.id, t: `Install ${i.n}`, why: i.t === "rod" ? "The ground rod is driven first so the ground conductor can reach the panel." : "Boxes, panel and meter go on the board before any pipe." }));
+    s.runs.forEach(r => st.push({ k: "r:" + r.id, tool: RTOOL[r.t], tg: r.id, t: `Install ${RUNNAME[r.t]}: ${r.n}`, why: "Raceways connect the boxes. Use the type the legend shows for this run." }));
+    st.push({ k: "strap", tool: "str", tg: "board", t: "Strap and fix all runs", why: "Supports go on before pulling wires." }, { k: "pull", tool: "wire", tg: "board", t: "Pull the wires through all runs", why: "Wires are pulled last in roughing-in, after the raceway is complete and strapped." });
+    return st;
   }
-  return { run, SETS, boq, len };
+  function tabRun(b) {
+    let key = Store.get("asm.set", "A"); const S = {};
+    const st = () => S[key] || (S[key] = { stage: 0, picked: {}, msg: "", wr: 0, r: { done: {}, mist: 0, sel: null, guide: true, msg: "" } });
+    const order = shuffle(TL.map(t => t.id));
+    function draw() {
+      const X = st(), chips = `<div class="jchips">${["A", "B"].map(k => `<button class="chip ${k === key ? "on" : ""}" data-k="${k}">Set ${k}<small>${SETS[k].short}</small></button>`).join("")}</div>`;
+      const stages = `<div class="jchips ph">${["1 · Tool room", "2 · Rough-in", "3 · Wiring and testing"].map((n, i) => `<button class="chip ${X.stage === i ? "on" : ""}" disabled>${n}${X.stage > i ? " ✓" : ""}</button>`).join("")}</div>`;
+      b.innerHTML = chips + stages + `<div class="rb"></div>`;
+      $$("[data-k]", b).forEach(x => (x.onclick = () => { key = x.dataset.k; Store.set("asm.set", key); draw(); }));
+      const body = $(".rb", b);
+      [room, rough, wiring][X.stage](body, X);
+    }
+    function room(el, X) {
+      const cats = ["PPE", "Tools", "Materials"];
+      el.innerHTML = `<div class="stepcard"><div class="sn">1</div><div><h3>Tool room: take what you need</h3><p>Before any work, collect your PPE, tools and materials for <b>${esc(SETS[key].title)}</b>. Read the drawing and the six tasks, then tap each item to take it. Take what the job needs. Leave the rest.</p></div></div>
+        ${X.msg}${cats.map(c => `<h3 class="pvh">${c}</h3><div class="tooltray pvtray">${order.map(id => TL.find(t => t.id === id)).filter(t => t.cat === c).map(t => `<button class="tool ${X.picked[t.id] ? "on" : ""}" data-p="${t.id}" aria-pressed="${!!X.picked[t.id]}">${tic(t)}<b>${esc(t.name)}</b></button>`).join("")}</div>`).join("")}
+        <div class="row"><button class="btn go">Take these to my work area (${Object.values(X.picked).filter(Boolean).length})</button></div>`;
+      $$("[data-p]", el).forEach(x => (x.onclick = () => { X.picked[x.dataset.p] = !X.picked[x.dataset.p]; X.msg = ""; const y = window.scrollY; draw(); window.scrollTo(0, y); }));
+      $(".go", el).onclick = () => {
+        const miss = needs(key).filter(t => !X.picked[t.id]), wrong = TL.filter(t => !t.need && X.picked[t.id]);
+        if (miss.length) { X.msg = `<div class="note warn"><b>You are missing ${miss.length} item${miss.length > 1 ? "s" : ""}.</b> You cannot start without them: ${miss.map(t => esc(t.name)).join(", ")}.</div>`; return draw(); }
+        X.wrong = wrong.length; X.stage = 1; X.msg = wrong.length ? `<div class="note warn">You also took items this job does not use (${wrong.map(t => esc(t.name)).join(", ")}). The assessor notes it, so only take what you need.</div>` : ""; draw(); window.scrollTo(0, 0);
+      };
+    }
+    function rough(el, X) {
+      const R = X.r, steps = stepsFor(key), ready = s => (s.k === "board" ? true : s.k.startsWith("i:") || s.k.startsWith("r:") ? R.done.board && (s.k.startsWith("i:") || steps.filter(q => q.k.startsWith("i:")).every(q => R.done[q.k])) : s.k === "strap" ? steps.filter(q => q.k.startsWith("r:")).every(q => R.done[q.k]) : R.done.strap);
+      const nextS = steps.find(s => !R.done[s.k] && ready(s)), fin = steps.every(s => R.done[s.k]);
+      const stt = { mounted: {}, laid: {}, strapped: R.done.strap, pulled: R.done.pull };
+      steps.forEach(s => { if (!R.done[s.k]) return; if (s.k.startsWith("i:")) stt.mounted[s.tg] = true; if (s.k.startsWith("r:")) stt.laid[s.tg] = true; });
+      const trayIds = TL.filter(t => X.picked[t.id] && t.cat !== "PPE" && ["mark", "oct", "util", "sq", "panel", "kwh", "facp", "cab", "grod", "imc", "pvc", "flex", "trunk", "str", "wire", "ham", "torch", "wr", "cop", "saw", "weld", "chain"].includes(t.id));
+      const done = steps.filter(s => R.done[s.k]).length, pass = R.mist <= 3;
+      el.innerHTML = `${X.msg}<div class="pvbar"><span class="sm mute">Rough-in on the board: ${esc(SETS[key].title)}</span><button class="btn alt hb">Guide: ${R.guide ? "On" : "Off"}</button></div>
+        <div class="stepcard ${fin ? "ok" : ""}"><div class="sn">${fin ? "&#10003;" : done + 1}</div><div>${fin ? `<h3>Roughing-in complete</h3><p>Boxes, raceways, straps and wires are in. Next: wiring and testing.</p>` : R.guide ? `<h3>${esc(nextS.t)}</h3><p class="why"><b>Why:</b> ${esc(nextS.why)}</p><p class="tapit">Pick <b>${esc(tname(nextS.tool))}</b>, then tap ${nextS.tg === "board" ? "the board" : "the dashed spot (highlighted)"}.</p>` : `<h3>Step ${done + 1} of ${steps.length}</h3><p>Choose the right material and place it in a sensible order. Mistakes: ${R.mist}</p>`}</div></div>
+        <div class="dots"><i class="${R.done.board ? "d" : "c"}"></i><i class="${steps.filter(q => q.k.startsWith("i:")).every(q => R.done[q.k]) ? "d" : R.done.board ? "c" : ""}"></i><i class="${steps.filter(q => q.k.startsWith("r:")).every(q => R.done[q.k]) ? "d" : ""}"></i><i class="${R.done.strap ? "d" : ""}"></i><i class="${R.done.pull ? "d" : ""}"></i><span class="sm mute">${done} / ${steps.length} · Mistakes: ${R.mist}</span></div>
+        <div class="pvstick">${planSvg(key, null, stt, R.guide && nextS && nextS.tg !== "board" ? nextS.tg : null)}<div class="fb">${R.msg}</div></div>
+        <h3 class="pvh">Your work area <span class="sm mute">Tap an item, then tap the board.</span></h3><div class="tooltray pvtray">${trayIds.map(t => `<button class="tool ${R.sel === t.id ? "on" : ""} ${R.guide && nextS && nextS.tool === t.id ? "hint" : ""}" data-t="${t.id}">${tic(t)}<b>${esc(t.name)}</b></button>`).join("")}</div>
+        ${fin ? `<div class="res ${pass ? "ok" : "no"}"><b>Rough-in done with ${R.mist} mistake${R.mist === 1 ? "" : "s"}.</b> ${pass ? "Good order." : "Practise the order again."}</div><div class="row"><button class="btn nx">Continue to wiring</button></div>` : ""}`;
+      $(".hb", el).onclick = () => { R.guide = !R.guide; draw(); };
+      if (fin) { $(".nx", el).onclick = () => { X.stage = 2; X.msg = ""; draw(); window.scrollTo(0, 0); }; return; }
+      $$(".tool", el).forEach(t => (t.onclick = () => { R.sel = R.sel === t.dataset.t ? null : t.dataset.t; R.msg = ""; draw(); }));
+      const svg = $(".asm", el);
+      svg.onclick = e => {
+        if (!R.sel) { R.msg = `<div class="note">First pick something from your work area below.</div>`; return draw(); }
+        const z = e.target.closest("[data-id]"), tg = z ? z.dataset.id : "board", tool = R.sel; R.sel = null;
+        const g = TL.find(t => t.id === tool), tgIsGT = tg === "GT" ? "GR" : tg;
+        const s = steps.find(x => x.tool === tool && x.tg === tgIsGT);
+        if (s && R.done[s.k]) { R.msg = `<div class="note">That is already done.</div>`; return draw(); }
+        if (s && ready(s)) { R.done[s.k] = true; R.msg = `<div class="note good"><b>Good.</b> ${esc(s.t)} done.</div>`; return draw(); }
+        R.mist++; let m;
+        if (s) m = `<b>Not yet.</b> ${R.guide ? `First: ${esc(nextS.t.toLowerCase())}.` : "Something has to be done before that."}`;
+        else if (SETS[key].runs.some(r => r.id === tg)) m = `<b>Wrong material for this run.</b> ${R.guide ? `The legend says ${esc(RUNNAME[SETS[key].runs.find(r => r.id === tg).t])}.` : "Check the legend letter on the run."}`;
+        else if (!g || g.need === false) m = `<b>${esc(tname(tool))}</b> is not used for this part of the job.`;
+        else m = `<b>Wrong place.</b> ${R.guide ? "Look for the highlighted spot." : "Check what this item is for."}`;
+        R.msg = `<div class="note warn">${m}</div>`; draw();
+      };
+    }
+    function wiring(el, X) {
+      const s = SETS[key];
+      const data = { intro: "Wiring, installing the system and testing. Tap the steps in the order a good installer would do them.", steps: ["Switch OFF and lock out the supply", "Label and strip the wires in each box", "Wire the panel: neutrals to the neutral bar, grounds to the ground bar, lines to the breakers", "Connect the ground terminal to the ground rod", "Wire the switches and lamps (the switch breaks the line)", "Wire CO1 and SPO: line, neutral, ground", `Install the ${s.sys} devices and connect their wiring`, "Visual inspection of every connection", "Continuity and insulation tests with the power OFF", "Tell the assessor, then switch the main ON and then the branch breakers", `Test the switches, the outlets and the ${s.sys}`, "Switch everything OFF, clean up and report"] };
+      el.innerHTML = `<div class="stepcard"><div class="sn">3</div><div><h3>Wiring and testing</h3><p>Practise the order here. For hands-on connections use the <a href="#wiring">Wiring lab</a> (Job 2 is a lamp, switch and outlet; Job 4 is a 3-way pair).</p></div></div><div class="wq"></div>`;
+      runSeq($(".wq", el), data, { onDone: r => { if (r.pass) { Store.set("asm.run." + key, true); } $(".wq", el).insertAdjacentHTML("beforeend", `<div class="row"><button class="btn alt ag">Start this set again</button></div>`); $(".ag", el).onclick = () => { delete S[key]; draw(); }; } });
+    }
+    draw();
+  }
+
+  function run(el) {
+    subTabs(el, [{ t: "Practical run", run: tabRun }, { t: "Plan", run: tabPlan }, { t: "3-hour plan", run: tabTime }, { t: "Materials", run: tabBoq }, { t: "Panel and system", run: tabPanel }, { t: "Written exam", run: tabWritten }], "sets");
+  }
+  return { run, SETS, boq, len, stepsFor, needs, TL };
 })();

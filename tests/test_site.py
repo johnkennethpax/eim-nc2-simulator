@@ -178,16 +178,37 @@ async def main():
 
         # ---- Assessment sets ----
         await pg.goto(URL + "#sets"); await pg.wait_for_timeout(400)
+        await pg.click(".sub button:nth-child(2)"); await pg.wait_for_timeout(200)
         n = await pg.evaluate("document.querySelectorAll('.asm [data-id]').length")
         bq = await pg.evaluate("[ASM.boq('A'), ASM.boq('B')].map(o => Object.values(o).reduce((a, b) => a + b, 0) > 5)")
         print("sets plan items:", n, "boq ok:", bq)
         if n < 15 or not all(bq): fails.append("sets plan")
         await pg.evaluate("document.querySelector('.asm [data-id=SD1]').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
         if "smoke" not in (await pg.inner_text(".asminfo")).lower(): fails.append("sets info")
-        for i in range(1, 5):
+        for i in range(1, 6):
             await pg.click(f".sub button:nth-child({i + 1})"); await pg.wait_for_timeout(150)
-        await pg.click(".sub button:nth-child(5)"); await pg.click("[data-w=f]")
+        await pg.click(".sub button:nth-child(6)"); await pg.click("[data-w=f]")
         await pg.wait_for_selector(".subbody .opt, .subbody button", timeout=3000)
+
+
+        # ---- Practical run (tool room -> rough-in -> wiring) ----
+        CLICKP = "(s) => document.querySelector(s).dispatchEvent(new MouseEvent('click', {bubbles: true}))"
+        for setk in ["A", "B"]:
+            await pg.goto(URL + "#sets"); await pg.wait_for_timeout(300)
+            await pg.click(".sub button:nth-child(1)"); await pg.click(f"[data-k={setk}]")
+            await pg.click(".go")
+            if "missing" not in await pg.inner_text(".rb"): fails.append(f"set {setk} tool room should block")
+            need = await pg.evaluate(f"ASM.needs('{setk}').map(t => t.id)")
+            for tid in need: await pg.evaluate(CLICKP, f'[data-p="{tid}"]')
+            await pg.click(".go")
+            steps = await pg.evaluate(f"ASM.stepsFor('{setk}').map(s => [s.tool, s.tg])")
+            for tool, tg in steps:
+                await pg.click(f'.tool[data-t="{tool}"]')
+                await pg.evaluate(CLICKP, ".asm" if tg == "board" else f'.asm [data-id="{tg}"]')
+            ok = await pg.query_selector(".stepcard.ok")
+            mist = await pg.inner_text(".dots span")
+            print(f"set {setk} practical rough-in:", mist)
+            if not ok or "Mistakes: 0" not in mist: fails.append(f"set {setk} rough-in")
 
         if errs: fails.append("page errors: " + "; ".join(errs))
         await browser.close()
