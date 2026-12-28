@@ -28,6 +28,7 @@ const MODS = [
   { id: "wiring", g: "core", t: "Wiring lab", d: "Wire S1, two-gang, 3-way, outlets and the full booth; meter and function test", el: "Core 2 · Install lighting fixture and auxiliary outlet; Core 3 · Install wiring devices, switches",
     run: el => subTabs(el, [{ t: "Job orders", run: b => JO.mount(b, { only: "wire", onPass: () => { if (["j1", "j2", "j3", "j4"].every(k => Store.get("jo.pass." + k))) done("wiring"); } }) },
       { t: "Terminal practice", run: b => WL.mount(b, { onCheck: r => { if (r.ok) { const k = Store.get("wl.task", "t1"); Store.set("wlpass." + k, true); if (k === "t5") done("wiring"); } } }) }], "wiring") },
+  { id: "sets", g: "core", t: "Assessment sets A and B", d: "The two practical drawings (FDAS and CCTV): plan, 3-hour plan, materials, written exam", el: "All core units · actual wiring (3 hours) and written exam", run: el => ASM.run(el) },
   { id: "panel", g: "core", t: "Panel, protection and grounding", d: "Panel anatomy, breaker sizing, ground rod, panel and testing steps", el: "Core 1 · Install distribution panel; Core 2 · Install protective devices, grounding",
     run: el => subTabs(el, [{ t: "Panel anatomy", run: b => runExplore(b, SCENES.panel, { onDone: () => done("panel") }) }, { t: "Breaker sizing", run: runSizing }, { t: "Ground rod", run: runGround },
       { t: "Panel install steps", run: b => runSeq(b, SEQ.panel) }, { t: "Grounding steps", run: b => runSeq(b, SEQ.ground) }, { t: "Tests before energizing", run: b => runSeq(b, SEQ.tests, { maxMist: 1 }) }], "panel") },

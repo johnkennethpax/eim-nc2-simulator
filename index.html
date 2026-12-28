@@ -200,6 +200,15 @@ main.pg{animation:pgin .3s ease both}
 .jpow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.btn.tiny{padding:2px 10px;font-size:.8rem;min-height:26px;margin-left:8px}
 .conns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.cchip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:.8rem}
 .cchip button{border:0;background:transparent;color:var(--bad,#dc2626);font-size:1.1rem;min-width:28px;min-height:28px;cursor:pointer}
+
+.asm{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px}.asm .gl{stroke:color-mix(in srgb,var(--mute) 25%,transparent);stroke-width:1}
+.asm .ax{font-size:9px;fill:var(--mute)}.asm .run{fill:none;stroke-linejoin:round;cursor:pointer}.asm .rl{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;pointer-events:none}
+.asm .il{font-size:10px;font-weight:700;fill:#1e293b;pointer-events:none}.asm .il.big{font-size:15px}.asm .il.sm{font-size:8px}.asm .hz{fill:transparent;cursor:pointer}.asm .it.on circle:not(.hz),.asm .it.on rect{stroke-width:4}
+@media(prefers-color-scheme:dark){.asm .il{fill:#0f172a}.asm .ax{fill:var(--mute)}}
+.asmlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;margin:6px 0}.asmlegend i,.asmtab .sw{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.asminfo{margin:8px 0}.asmtab{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}.asmtab th,.asmtab td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.asmtask{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:6px 10px;background:var(--card)}.asmtask summary{cursor:pointer;min-height:30px;display:flex;align-items:center;gap:8px}
+.asmstep{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:.95rem}.asmstep input{width:22px;height:22px;flex:0 0 auto;margin-top:1px}.asmclock{font-size:2rem;margin:0;font-variant-numeric:tabular-nums}.asmul{padding-left:20px}
 footer.site{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);color:var(--ink);font-size:inherit;padding:0;max-width:none}
 footer.site .in{max-width:980px;margin:0 auto;padding:16px 18px 20px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:.8rem;color:var(--mute)}
 footer.site .dot{display:none}footer.site .in{flex-direction:column;align-items:center;gap:2px}@media(min-width:700px){footer.site .dot{display:inline}footer.site .in{flex-direction:row;gap:4px 10px}}
@@ -229,6 +238,7 @@ ul.ck input{margin-top:3px;width:20px;height:20px;flex:0 0 auto}ul.ck label{curs
 <script src="js/data.js"></script>
 <script src="js/wiring.js"></script>
 <script src="js/jobs.js"></script>
+<script src="js/sets.js"></script>
 <script src="js/labs.js"></script>
 <script src="js/days.js"></script>
 <script src="js/app.js"></script>

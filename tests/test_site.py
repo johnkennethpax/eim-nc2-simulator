@@ -12,7 +12,7 @@ from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = (ROOT / "index.html").as_uri()
 ROUTES = ["about", "home", "basic", "common", "core", "mock", "hazards", "loto", "ppe", "ohs", "people", "tools",
-          "measure", "drawings", "quality", "terminate", "booth", "rough", "wiring", "panel", "oral",
+          "measure", "drawings", "quality", "terminate", "booth", "rough", "wiring", "sets", "panel", "oral",
           "days", "calc", "quiz", "cards", "pec"] + [f"day{i}" for i in range(1, 27)]
 
 FAULTS_JS = """() => {
@@ -174,6 +174,20 @@ async def main():
             txt = await pg.inner_text(".bres")
             print(f"job {jid} UI wiring:", "PASS" if "PASS" in txt else "FAIL")
             if "PASS" not in txt: fails.append(f"job {jid} UI wiring")
+
+
+        # ---- Assessment sets ----
+        await pg.goto(URL + "#sets"); await pg.wait_for_timeout(400)
+        n = await pg.evaluate("document.querySelectorAll('.asm [data-id]').length")
+        bq = await pg.evaluate("[ASM.boq('A'), ASM.boq('B')].map(o => Object.values(o).reduce((a, b) => a + b, 0) > 5)")
+        print("sets plan items:", n, "boq ok:", bq)
+        if n < 15 or not all(bq): fails.append("sets plan")
+        await pg.evaluate("document.querySelector('.asm [data-id=SD1]').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
+        if "smoke" not in (await pg.inner_text(".asminfo")).lower(): fails.append("sets info")
+        for i in range(1, 5):
+            await pg.click(f".sub button:nth-child({i + 1})"); await pg.wait_for_timeout(150)
+        await pg.click(".sub button:nth-child(5)"); await pg.click("[data-w=f]")
+        await pg.wait_for_selector(".subbody .opt, .subbody button", timeout=3000)
 
         if errs: fails.append("page errors: " + "; ".join(errs))
         await browser.close()
