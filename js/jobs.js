@@ -69,6 +69,26 @@ const JO = (function () {
     }
   };
   JOBS.j5.sol = JOBS.j2.sol;
+  /* Assessment sets A and B: the power part of the board (lighting with a 3-way pair + 1-way switch, CO1 and SPO). FDAS/CCTV wiring is not simulated. */
+  const setJob = (nm, sys) => ({
+    name: `${nm} · Lighting and outlets (assessment)`, short: `Assessment ${sys} board, power part`,
+    order: `Assessment board (${sys}): L1 is controlled from two places by the 3-way switches SW1 and SW3. L2 is controlled by the 1-way switch SW2. CO1 and the special power outlet SPO have ground. Lighting is on CB1 and outlets on CB2. The ${sys} part of the board is not simulated here.`,
+    notes: ["Line (black) goes to SW1 COM. The travellers (yellow, blue) join T1 to T1 and T2 to T2. SW3 COM sends the switched line to the L1 centre contact.", "SW2 breaks the black line for L2. The red wire is its switch leg to the L2 centre contact.", "Neutrals (white) join in the lamp boxes. Outlets take black, white and green from the panel, and the SPO is fed from CO1 here. Confirm the SPO breaker with your assessor."],
+    nodes: { P, O1: oct(230, 80, "Lamp box 1 (L1)"), O2: oct(400, 80, "Lamp box 2 (L2)"), U1: ut(150, 210, "Switch box SW1 (3-way)"), U2: ut(330, 140, "Switch box SW2 (1-way)"), U3: ut(520, 140, "Switch box SW3 (3-way)"), U4: ut(300, 320, "Outlet box (CO1)"), U5: ut(480, 320, "Special power outlet box (SPO)") },
+    runs: [{ id: "R1", a: "P", b: "O1", cond: ["black", "white"] }, { id: "R2", a: "O1", b: "U1", cond: ["black"], route: "v" }, { id: "R3", a: "U1", b: "U3", cond: ["yellow", "blue"], route: "h" }, { id: "R4", a: "O2", b: "U3", cond: ["red"], route: "h" },
+      { id: "R5", a: "O1", b: "O2", cond: ["black", "white", "red"] }, { id: "R6", a: "O2", b: "U2", cond: ["black", "red"], route: "v" }, { id: "R7", a: "P", b: "U4", cond: ["black", "white", "green"], route: "v" }, { id: "R8", a: "U4", b: "U5", cond: ["black", "white", "green"] }],
+    devs: { O1: [{ id: "L1", t: "lamp" }], O2: [{ id: "L2", t: "lamp" }], U1: [{ id: "SW1", t: "sw3" }], U2: [{ id: "SW2", t: "sw1" }], U3: [{ id: "SW3", t: "sw3" }], U4: [{ id: "CO1", t: "outlet" }], U5: [{ id: "SPO", t: "outlet" }] },
+    lightCB: "CB1", outletCB: "CB2", goal: { lamps: [{ id: "L1", fn: s => s.SW1 !== s.SW3, either: true }, { id: "L2", fn: s => s.SW2 }], outlets: ["CO1", "SPO"] },
+    sol: [["R1~0a", "CB1"], ["R1~1a", "N"], ["R7~0a", "CB2"], ["R7~1a", "N"], ["R7~2a", "G"],
+      ["R1~0b", "R2~0a"], ["R1~0b", "R5~0a"], ["R1~1b", "R5~1a"], ["R1~1b", "L1.s"], ["R5~2a", "L1.c"],
+      ["R2~0b", "SW1.COM"], ["R3~0a", "SW1.T1"], ["R3~1a", "SW1.T2"],
+      ["R3~0b", "SW3.T1"], ["R3~1b", "SW3.T2"], ["R4~0b", "SW3.COM"],
+      ["R4~0a", "R5~2b"], ["R5~0b", "R6~0a"], ["R5~1b", "L2.s"], ["R6~1a", "L2.c"],
+      ["R6~0b", "SW2.COM"], ["R6~1b", "SW2.L"],
+      ["R7~0b", "CO1.L"], ["R7~0b", "R8~0a"], ["R7~1b", "CO1.N"], ["R7~1b", "R8~1a"], ["R7~2b", "CO1.G"], ["R7~2b", "R8~2a"],
+      ["R8~0b", "SPO.L"], ["R8~1b", "SPO.N"], ["R8~2b", "SPO.G"]]
+  });
+  JOBS.j6 = setJob("Set A", "FDAS"); JOBS.j7 = setJob("Set B", "CCTV");
 
   /* ---------- helpers ---------- */
   const UFm = () => { const p = new Map(); const f = x => { if (!p.has(x)) p.set(x, x); let r = x; while (p.get(r) !== r) r = p.get(r); while (p.get(x) !== r) { const n = p.get(x); p.set(x, r); x = n; } return r; }; return { f, u: (a, b) => { const x = f(a), y = f(b); if (x !== y) p.set(x, y); } }; };

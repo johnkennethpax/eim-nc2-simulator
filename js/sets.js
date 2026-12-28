@@ -207,9 +207,9 @@ const ASM = (function () {
           <tr><td>2</td><td>c.o</td><td>CO1 duplex outlet${""}</td></tr>
           <tr><td>3</td><td>${s.sys.toLowerCase()}</td><td>${key === "A" ? "FACP (230 V AC supply)" : "CCTV cabinet outlet (recorder and camera power supply)"}</td></tr>
           <tr><td>4</td><td>spare</td><td>The drawing labels it spare. The SPO has no breaker of its own on the sheet: ask the assessor which breaker feeds it.</td></tr></table>
-        <div class="note"><b>Lighting control.</b> The sheet shows SW1 and SW3 as 3-way switches and SW2 as a 1-way switch, but not which lamp each controls. Usual reading: the 3-way pair controls one lamp from two places and SW2 controls the other lamp. Confirm with the assessor.</div>
+        <div class="note"><b>Lighting control.</b> L1 is controlled from two places by the 3-way pair SW1 and SW3. L2 is controlled by the 1-way switch SW2. (Set by Ken from his trainer.)</div>
         <h3>${esc(s.sysTitle)}</h3><ol class="asmul">${s.sysSteps.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p class="sm mute">${esc(s.sysQ)}</p>
-        <h3>Practise the pieces</h3><p class="sm mute">Rehearse the lighting and outlet circuits on the <a href="#wiring">Wiring lab</a> (Job orders 2 and 4 match this layout) and the roughing-in on the <a href="#rough">Roughing-in lab</a>.</p>`;
+        <h3>Practise the pieces</h3><p class="sm mute">Wire this board's power part on the <a href="#wiring">Wiring lab</a> (Job orders: "Set A" and "Set B") and the roughing-in on the <a href="#rough">Roughing-in lab</a>.</p>`;
       $$("[data-k]", b).forEach(x => (x.onclick = () => { key = x.dataset.k; Store.set("asm.set", key); draw(); }));
     };
     draw();
@@ -364,7 +364,7 @@ const ASM = (function () {
     function wiring(el, X) {
       const s = SETS[key];
       const data = { intro: "Wiring, installing the system and testing. Tap the steps in the order a good installer would do them.", steps: ["Switch OFF and lock out the supply", "Label and strip the wires in each box", "Wire the panel: neutrals to the neutral bar, grounds to the ground bar, lines to the breakers", "Connect the ground terminal to the ground rod", "Wire the switches and lamps (the switch breaks the line)", "Wire CO1 and SPO: line, neutral, ground", `Install the ${s.sys} devices and connect their wiring`, "Visual inspection of every connection", "Continuity and insulation tests with the power OFF", "Tell the assessor, then switch the main ON and then the branch breakers", `Test the switches, the outlets and the ${s.sys}`, "Switch everything OFF, clean up and report"] };
-      el.innerHTML = `<div class="stepcard"><div class="sn">3</div><div><h3>Wiring and testing</h3><p>Practise the order here. For hands-on connections use the <a href="#wiring">Wiring lab</a> (Job 2 is a lamp, switch and outlet; Job 4 is a 3-way pair).</p></div></div><div class="wq"></div>`;
+      el.innerHTML = `<div class="stepcard"><div class="sn">3</div><div><h3>Wiring and testing</h3><p>Practise the order here. For hands-on connections use the <a href="#wiring">Wiring lab</a>: the "Set A" and "Set B" job orders are this board's lighting and outlets.</p></div></div><div class="wq"></div>`;
       runSeq($(".wq", el), data, { onDone: r => { if (r.pass) { Store.set("asm.run." + key, true); } $(".wq", el).insertAdjacentHTML("beforeend", `<div class="row"><button class="btn alt ag">Start this set again</button></div>`); $(".ag", el).onclick = () => { delete S[key]; draw(); }; } });
     }
     draw();

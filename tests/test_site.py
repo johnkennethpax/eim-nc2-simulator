@@ -155,7 +155,7 @@ async def main():
         mist = await pg.inner_text(".dots span")
         print("job board rough-in:", mist)
         if "Mistakes: 0" not in mist or not await pg.query_selector(".stepcard.ok"): fails.append("job rough-in")
-        for jid in ["j1", "j2", "j3", "j4", "j5"]:
+        for jid in ["j1", "j2", "j3", "j4", "j5", "j6", "j7"]:
             await pg.goto(URL + "#wiring"); await pg.wait_for_timeout(300)
             await pg.click("text=Job orders"); await pg.click(f'[data-j={jid}]')
             sol = await pg.evaluate(f"JO.JOBS.{jid}.sol"); pre = await pg.evaluate(f"JO.JOBS.{jid}.preset || []")
